@@ -11,6 +11,9 @@ import {
 
 const DRAG_THRESHOLD_PX = 6;
 const WHEEL_ZOOM_PER_PX = 0.002;
+// Browsers report trackpad pinches as ctrl+wheel with small deltas.
+const PINCH_ZOOM_PER_PX = 0.01;
+const MAX_WHEEL_STEP = 0.25;
 const WHEEL_LINE_PX = 16;
 
 export function initPanZoom(): void {
@@ -195,8 +198,12 @@ export function initPanZoom(): void {
     "wheel",
     (event: WheelEvent) => {
       event.preventDefault();
-      const factor = Math.exp(-wheelPixels(event) * WHEEL_ZOOM_PER_PX);
-      zoomAt(factor, event.clientX, event.clientY);
+      const perPx = event.ctrlKey ? PINCH_ZOOM_PER_PX : WHEEL_ZOOM_PER_PX;
+      const step = Math.max(
+        -MAX_WHEEL_STEP,
+        Math.min(MAX_WHEEL_STEP, -wheelPixels(event) * perPx),
+      );
+      zoomAt(Math.exp(step), event.clientX, event.clientY);
     },
     { passive: false },
   );

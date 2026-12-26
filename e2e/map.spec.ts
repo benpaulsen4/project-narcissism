@@ -387,26 +387,46 @@ test.describe(
         await expect(page).toHaveURL("/");
       });
 
-      for (const [label, deltaY, deltaMode, min, max] of [
-        ["a light trackpad scroll zooms a little", -4, 0, 1.001, 1.02],
-        ["a mouse notch zooms clearly", -100, 0, 1.15, 1.3],
-        ["a mouse notch measured in lines zooms clearly", -3, 1, 1.05, 1.3],
-        ["scrolling down zooms out", 100, 0, 0.75, 0.87],
+      type Wheel = { deltaY: number; deltaMode?: number; ctrlKey?: boolean };
+      const wheel = (page: Page, init: Wheel) =>
+        page.locator('[data-map="mobile"]').evaluate((map, init) => {
+          const chip = map.querySelector('[data-node="ben"]')!;
+          const before = chip.getBoundingClientRect().width;
+          map.dispatchEvent(new WheelEvent("wheel", init));
+          return chip.getBoundingClientRect().width / before;
+        }, init);
+
+      for (const [label, init, min, max] of [
+        ["a light trackpad scroll zooms a little", { deltaY: -4 }, 1.001, 1.02],
+        ["a mouse notch zooms clearly", { deltaY: -100 }, 1.15, 1.3],
+        [
+          "a mouse notch measured in lines zooms clearly",
+          { deltaY: -3, deltaMode: 1 },
+          1.05,
+          1.3,
+        ],
+        ["scrolling down zooms out", { deltaY: 100 }, 0.75, 0.87],
+        [
+          "a ctrl+mouse notch does not leap",
+          { deltaY: -100, ctrlKey: true },
+          1.15,
+          1.3,
+        ],
       ] as const) {
         test(label, async ({ page }) => {
-          const grew = await page.locator('[data-map="mobile"]').evaluate(
-            (map, init) => {
-              const chip = map.querySelector('[data-node="ben"]')!;
-              const before = chip.getBoundingClientRect().width;
-              map.dispatchEvent(new WheelEvent("wheel", init));
-              return chip.getBoundingClientRect().width / before;
-            },
-            { deltaY, deltaMode },
-          );
+          const grew = await wheel(page, init);
           expect(grew).toBeGreaterThan(min);
           expect(grew).toBeLessThan(max);
         });
       }
+
+      test("a trackpad pinch zooms more than the same scroll", async ({
+        page,
+      }) => {
+        const scrolled = await wheel(page, { deltaY: -4 });
+        const pinched = await wheel(page, { deltaY: -4, ctrlKey: true });
+        expect(pinched - 1).toBeGreaterThan((scrolled - 1) * 3);
+      });
 
       test("a plain click (no drag) on a node opens its panel", async ({
         page,
