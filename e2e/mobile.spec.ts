@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { EDGE_PADDING } from "../src/lib/geometry";
+import { expectActivePanel } from "./helpers";
 
 function scaleOf(matrix: string): number {
   const match = matrix.match(/matrix\(([^,]+),/);
@@ -174,10 +175,7 @@ test.describe("mobile map", () => {
     await page.goto("/");
     await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await expect(page).toHaveURL("/gruntify");
-    await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, "gruntify");
   });
 
   for (const [edge, dx, dy] of [

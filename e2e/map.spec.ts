@@ -1,35 +1,21 @@
 import { expect, test } from "@playwright/test";
-
-const NODES = [
-  "frontend",
-  "backend",
-  "platform",
-  "product",
-  "deckos",
-  "watchthis",
-  "api-workshop",
-  "imperfections",
-  "gruntify",
-  "qut",
-];
+import { CORE_ID, pathFor } from "../src/lib/graph";
+import { expectActivePanel, NODE_IDS, overlaps } from "./helpers";
 
 test.describe("map navigation", () => {
   test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
   });
 
-  for (const id of NODES) {
+  for (const id of NODE_IDS.filter((id) => id !== CORE_ID)) {
     test(`clicking ${id} opens its panel and pushes its URL`, async ({
       page,
     }) => {
       await page.goto("/");
       await page.locator(`[data-node="${id}"]`).first().click();
 
-      await expect(page).toHaveURL(`/${id}`);
-      await expect(page.locator(`[data-panel="${id}"]`)).toHaveAttribute(
-        "data-active",
-        "",
-      );
+      await expect(page).toHaveURL(pathFor(id));
+      await expectActivePanel(page, id);
     });
   }
 
@@ -54,16 +40,10 @@ test.describe("map navigation", () => {
     await expect(page).toHaveURL("/deckos");
 
     await page.goBack();
-    await expect(page.locator('[data-panel="ben"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, CORE_ID);
 
     await page.goForward();
-    await expect(page.locator('[data-panel="deckos"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, "deckos");
   });
 
   test("selecting a node updates the title, aria-current and history once", async ({
@@ -72,13 +52,17 @@ test.describe("map navigation", () => {
     await page.goto("/");
     const chip = page.locator('[data-map="desktop"] [data-node="qut"]');
     const start = await page.evaluate(() => history.length);
+    const homeTitle = await page.title();
+    const title = await page
+      .locator('[data-panel="qut"]')
+      .getAttribute("data-title");
     await chip.click();
     await chip.click();
-    await expect(page).toHaveTitle(/^QUT/);
+    await expect(page).toHaveTitle(title!);
     await expect(chip).toHaveAttribute("aria-current", "page");
     expect(await page.evaluate(() => history.length)).toBe(start + 1);
     await page.goBack();
-    await expect(page).toHaveTitle(/^Ben Paulsen/);
+    await expect(page).toHaveTitle(homeTitle);
     await expect(chip).not.toHaveAttribute("aria-current");
   });
 
@@ -90,12 +74,16 @@ test.describe("map navigation", () => {
     await expect(page.locator("html")).toHaveAttribute("data-js", "");
     await expect(announcer).toHaveText("");
 
+    const gruntify = await page.title();
+    const qut = await page
+      .locator('[data-panel="qut"]')
+      .getAttribute("data-title");
     await page.locator('[data-map="desktop"] [data-node="qut"]').click();
-    await expect(announcer).toHaveText(/^QUT/);
+    await expect(announcer).toHaveText(qut!);
     await page.goBack();
-    await expect(announcer).toHaveText(/^Gruntify/);
+    await expect(announcer).toHaveText(gruntify);
     await page.goForward();
-    await expect(announcer).toHaveText(/^QUT/);
+    await expect(announcer).toHaveText(qut!);
   });
 
   test("ctrl-click leaves the current page alone", async ({ page }) => {
@@ -128,7 +116,12 @@ test.describe("map navigation", () => {
 
   test("the footer shows the node and edge counts", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText(/11 nodes · 17 edges/)).toBeVisible();
+    const map = page.locator('[data-map="desktop"]');
+    const nodes = await map.locator("[data-node]").count();
+    const edges = await map.locator("[data-edge]").count();
+    await expect(
+      map.getByText(`${nodes} nodes · ${edges} edges`),
+    ).toBeVisible();
   });
 
   test("the desktop map renders with a real, non-zero bounding box", async ({
@@ -150,45 +143,16 @@ test.describe("map navigation", () => {
     expect(chipBox!.y).toBeLessThanOrEqual(box!.y + box!.height);
   });
 
-  test("exactly one panel is active and inert on the other ten survives a client-side swap", async ({
+  test("exactly one panel is active and the rest are inert, before and after a client-side swap", async ({
     page,
   }) => {
     await page.goto("/");
-
-    const panels = page.locator("[data-panel]");
-    await expect(panels).toHaveCount(11);
-    await expect(page.locator("[data-panel][data-active]")).toHaveCount(1);
-    await expect(page.locator("[data-panel]:not([data-active])")).toHaveCount(
-      10,
-    );
-    for (const el of await page
-      .locator("[data-panel]:not([data-active])")
-      .all()) {
-      await expect(el).toHaveAttribute("inert", "");
-    }
-    expect(
-      await page
-        .locator('[data-panel="ben"]')
-        .evaluate((el) => el.hasAttribute("inert")),
-    ).toBe(false);
+    await expect(page.locator("[data-panel]")).toHaveCount(NODE_IDS.length);
+    await expectActivePanel(page, CORE_ID);
 
     await page.locator('[data-node="qut"]').first().click();
     await expect(page).toHaveURL("/qut");
-
-    await expect(page.locator("[data-panel][data-active]")).toHaveCount(1);
-    await expect(page.locator("[data-panel]:not([data-active])")).toHaveCount(
-      10,
-    );
-    expect(
-      await page
-        .locator('[data-panel="qut"]')
-        .evaluate((el) => el.hasAttribute("inert")),
-    ).toBe(false);
-    for (const el of await page
-      .locator("[data-panel]:not([data-active])")
-      .all()) {
-      await expect(el).toHaveAttribute("inert", "");
-    }
+    await expectActivePanel(page, "qut");
   });
 });
 
@@ -215,27 +179,15 @@ test.describe("map geometry away from the two default viewports", () => {
           : "neither";
       const mapEl = (rendition === "desktop" ? desktopMap : mobileMap)!;
       const map = box(mapEl);
-      const chips = [...mapEl.querySelectorAll("[data-node]")].map((el) => ({
-        id: (el as HTMLElement).dataset.node!,
-        rect: box(el),
-      }));
+      const chips = [...mapEl.querySelectorAll("[data-node]")].map((el) => {
+        const { left, right, top, bottom } = box(el);
+        return {
+          id: (el as HTMLElement).dataset.node!,
+          rect: { left, right, top, bottom },
+        };
+      });
 
       const SLACK = 0.5;
-
-      const overlaps: string[] = [];
-      for (let i = 0; i < chips.length; i += 1) {
-        for (let j = i + 1; j < chips.length; j += 1) {
-          const a = chips[i].rect;
-          const b = chips[j].rect;
-          const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-          const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-          if (w > SLACK && h > SLACK) {
-            overlaps.push(
-              `${chips[i].id}/${chips[j].id} overlap ${Math.round(w)}x${Math.round(h)}`,
-            );
-          }
-        }
-      }
 
       const escapes: string[] = [];
       for (const chip of chips) {
@@ -250,7 +202,7 @@ test.describe("map geometry away from the two default viewports", () => {
         }
       }
 
-      return { rendition, overlaps, escapes };
+      return { rendition, chips, escapes };
     });
   }
 
@@ -275,10 +227,16 @@ test.describe("map geometry away from the two default viewports", () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
 
-      const { rendition, overlaps, escapes } = await visibleMapGeometry(page);
+      const { rendition, chips, escapes } = await visibleMapGeometry(page);
+      const collisions = chips.flatMap((a, i) =>
+        chips
+          .slice(i + 1)
+          .filter((b) => overlaps(a.rect, b.rect))
+          .map((b) => `${a.id}/${b.id}`),
+      );
 
       expect(rendition, `visible rendition at ${width}px`).toBe(expected);
-      expect(overlaps, `chip collisions at ${width}px`).toEqual([]);
+      expect(collisions, `chip collisions at ${width}px`).toEqual([]);
       expect(escapes, `chips clipped at ${width}px`).toEqual([]);
     });
   }
@@ -370,40 +328,27 @@ test.describe("map geometry away from the two default viewports", () => {
       await page.mouse.move(cx + dx, cy + dy, { steps: 10 });
       await page.mouse.up();
 
-      const overlap = await page.evaluate(() => {
+      const { content, frame } = await page.evaluate(() => {
         const hostEl = document.querySelector('[data-map="mobile"]')!;
-        const hostRect = hostEl.getBoundingClientRect();
-        const nodeEls = [
-          ...document.querySelectorAll(
-            '[data-map="mobile"] [data-map-inner] [data-node]',
-          ),
-        ];
-        let left = Infinity,
-          top = Infinity,
-          right = -Infinity,
-          bottom = -Infinity;
-        for (const el of nodeEls) {
-          const r = el.getBoundingClientRect();
-          left = Math.min(left, r.left);
-          top = Math.min(top, r.top);
-          right = Math.max(right, r.right);
-          bottom = Math.max(bottom, r.bottom);
-        }
-        const overlapW =
-          Math.min(right, hostRect.right) - Math.max(left, hostRect.left);
-        const overlapH =
-          Math.min(bottom, hostRect.bottom) - Math.max(top, hostRect.top);
-        return { w: overlapW, h: overlapH };
+        const { left, right, top, bottom } = hostEl.getBoundingClientRect();
+        const rects = [
+          ...hostEl.querySelectorAll("[data-map-inner] [data-node]"),
+        ].map((el) => el.getBoundingClientRect());
+        return {
+          content: {
+            left: Math.min(...rects.map((r) => r.left)),
+            right: Math.max(...rects.map((r) => r.right)),
+            top: Math.min(...rects.map((r) => r.top)),
+            bottom: Math.max(...rects.map((r) => r.bottom)),
+          },
+          frame: { left, right, top, bottom },
+        };
       });
 
       expect(
-        overlap.w,
-        "content still overlaps the host box horizontally",
-      ).toBeGreaterThan(0);
-      expect(
-        overlap.h,
-        "content still overlaps the host box vertically",
-      ).toBeGreaterThan(0);
+        overlaps(content, frame, 0),
+        "content still overlaps the host box",
+      ).toBe(true);
     }
   });
 
@@ -514,10 +459,7 @@ test.describe("map geometry away from the two default viewports", () => {
     }) => {
       await page.locator('[data-map="mobile"] [data-node="gruntify"]').click();
       await expect(page).toHaveURL("/gruntify");
-      await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
-        "data-active",
-        "",
-      );
+      await expectActivePanel(page, "gruntify");
     });
   });
 });

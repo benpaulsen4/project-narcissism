@@ -1,20 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { STATUS_WORDS } from "../src/lib/dates";
+import { expectActivePanel, NODE_IDS, ROUTES } from "./helpers";
 
 test.use({ javaScriptEnabled: false });
-
-const ROUTES = [
-  ["/", "ben"],
-  ["/frontend", "frontend"],
-  ["/backend", "backend"],
-  ["/platform", "platform"],
-  ["/product", "product"],
-  ["/deckos", "deckos"],
-  ["/watchthis", "watchthis"],
-  ["/api-workshop", "api-workshop"],
-  ["/imperfections", "imperfections"],
-  ["/gruntify", "gruntify"],
-  ["/qut", "qut"],
-] as const;
 
 for (const [path, id] of ROUTES) {
   test(`${path} serves its panel active without JavaScript`, async ({
@@ -22,10 +10,7 @@ for (const [path, id] of ROUTES) {
   }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    await expect(page.locator(`[data-panel="${id}"]`)).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, id);
   });
 }
 
@@ -36,18 +21,18 @@ test("every route serves exactly one h1, on its own panel", async ({
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator(`[data-panel="${id}"] h1`)).toHaveCount(1);
-    await expect(page.locator("[data-panel] h2")).toHaveCount(10);
+    await expect(page.locator("[data-panel] h2")).toHaveCount(
+      NODE_IDS.length - 1,
+    );
   }
 });
 
 test("every panel's copy is in the DOM on every route", async ({ page }) => {
   await page.goto("/qut");
-  await expect(page.locator("[data-panel]")).toHaveCount(11);
-  await expect(
-    page.locator('[data-panel="watchthis"]', {
-      hasText: "TMDB data underneath",
-    }),
-  ).toHaveCount(1);
+  await expect(page.locator("[data-panel]")).toHaveCount(NODE_IDS.length);
+  await expect(page.locator(".prose-panel")).toHaveText(
+    NODE_IDS.map(() => /\S/),
+  );
 });
 
 test("the 404 page is noindex and claims no canonical URL", async ({
@@ -76,10 +61,7 @@ test("clicking a node chip with JavaScript off performs a real navigation", asyn
   await page.locator('[data-node="gruntify"]:visible').click();
 
   await expect(page).toHaveURL("/gruntify");
-  await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
-    "data-active",
-    "",
-  );
+  await expectActivePanel(page, "gruntify");
 });
 
 test("the career-years figure is server-rendered and non-empty", async ({
@@ -105,8 +87,7 @@ test("the status word is server-rendered and non-empty on every route", async ({
     await page.goto(path);
     const status = page.locator("[data-status]").first();
     const text = (await status.textContent())?.trim() ?? "";
-    expect(text.length).toBeGreaterThan(0);
-    expect(text).toContain("currently");
+    expect(STATUS_WORDS.filter((word) => text.endsWith(word))).toHaveLength(1);
   }
 });
 

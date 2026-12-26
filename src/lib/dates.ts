@@ -2,6 +2,17 @@ export const CAREER_START = 2020;
 
 const BRISBANE = "Australia/Brisbane";
 
+export const STATUS_WORDS = [
+  "sleeping",
+  "waking up",
+  "working",
+  "cooking",
+  "projecting",
+  "relaxing",
+  "fiddling with the homelab",
+] as const;
+type StatusWord = (typeof STATUS_WORDS)[number];
+
 export function brisbaneParts(now: Date): { hour: number; weekday: boolean } {
   const fmt = new Intl.DateTimeFormat("en-AU", {
     timeZone: BRISBANE,
@@ -31,7 +42,7 @@ export function careerYears(now: Date = new Date()): number {
   return year - CAREER_START;
 }
 
-export function statusWord(now: Date = new Date()): string {
+export function statusWord(now: Date = new Date()): StatusWord {
   const { hour, weekday } = brisbaneParts(now);
 
   if (hour < 7) return "sleeping";

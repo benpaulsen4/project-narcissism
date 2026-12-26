@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { CORE_ID } from "../src/lib/graph";
+import { expectActivePanel } from "./helpers";
 
 test.describe("mobile reading sheet", () => {
   test.beforeEach(async ({}, testInfo) => {
@@ -47,10 +49,7 @@ test.describe("mobile reading sheet", () => {
 
     await expect(page).toHaveURL("/gruntify");
     await expect(page.locator("[data-sheet]")).toBeVisible();
-    await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, "gruntify");
   });
 
   test("the close control shuts the sheet and returns to the map", async ({
@@ -88,10 +87,7 @@ test.describe("mobile reading sheet", () => {
 
     await expect(page).toHaveURL("/gruntify");
     await expect(page.locator("[data-sheet]")).toBeVisible();
-    await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, "gruntify");
   });
 
   test("the core node opens at /#ben", async ({ page }) => {
@@ -100,10 +96,7 @@ test.describe("mobile reading sheet", () => {
 
     await expect(page).toHaveURL("/#ben");
     await expect(page.locator("[data-sheet]")).toBeVisible();
-    await expect(page.locator('[data-panel="ben"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, CORE_ID);
   });
 
   test("a cold load of /#ben opens the sheet on the core node", async ({
@@ -171,14 +164,7 @@ test.describe("mobile reading sheet", () => {
     await page.locator('[data-map="mobile"] [data-node="deckos"]').tap();
 
     await expect(page).toHaveURL("/deckos");
-    await expect(page.locator('[data-panel="deckos"]')).toHaveAttribute(
-      "data-active",
-      "",
-    );
-    await expect(page.locator('[data-panel="gruntify"]')).not.toHaveAttribute(
-      "data-active",
-      "",
-    );
+    await expectActivePanel(page, "deckos");
   });
 });
 

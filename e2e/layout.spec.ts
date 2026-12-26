@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { STATUS_WORDS } from "../src/lib/dates";
+import { overlaps, type Box } from "./helpers";
 
 test.describe("map spacing", () => {
   test.beforeEach(async ({}, testInfo) => {
@@ -6,15 +8,19 @@ test.describe("map spacing", () => {
   });
 
   async function furnitureCollisions(page: import("@playwright/test").Page) {
-    return page.evaluate(() => {
+    const { chips, overlays } = await page.evaluate(() => {
       const map = document.querySelector('[data-map="desktop"]')!;
       const inner = map.querySelector("[data-map-inner]")!;
+      const toBox = (el: Element) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom };
+      };
       const chips = [...inner.querySelectorAll("[data-node]")].map((el) => ({
         id: (el as HTMLElement).dataset.node!,
-        rect: el.getBoundingClientRect(),
+        rect: toBox(el),
       }));
 
-      const overlays: Array<{ label: string; rect: DOMRect }> = [];
+      const overlays: Array<{ label: string; rect: Box }> = [];
       for (const child of map.children) {
         if (child.hasAttribute("data-map-inner")) continue;
         for (const el of [child, ...child.querySelectorAll("*")]) {
@@ -22,32 +28,24 @@ test.describe("map spacing", () => {
             (node) => node.nodeType === 3 && node.textContent!.trim(),
           );
           if (!hasText) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
+          const { width, height } = el.getBoundingClientRect();
+          if (width === 0 || height === 0) continue;
           overlays.push({
             label: (el.textContent ?? "").trim().slice(0, 24),
-            rect,
+            rect: toBox(el),
           });
         }
       }
 
-      const SLACK = 0.5;
-      const hits: string[] = [];
-      for (const chip of chips) {
-        for (const overlay of overlays) {
-          const w =
-            Math.min(chip.rect.right, overlay.rect.right) -
-            Math.max(chip.rect.left, overlay.rect.left);
-          const h =
-            Math.min(chip.rect.bottom, overlay.rect.bottom) -
-            Math.max(chip.rect.top, overlay.rect.top);
-          if (w > SLACK && h > SLACK) {
-            hits.push(`${chip.id} over "${overlay.label}"`);
-          }
-        }
-      }
-      return { overlayCount: overlays.length, hits };
+      return { chips, overlays };
     });
+
+    const hits = chips.flatMap((chip) =>
+      overlays
+        .filter((overlay) => overlaps(chip.rect, overlay.rect))
+        .map((overlay) => `${chip.id} over "${overlay.label}"`),
+    );
+    return { overlayCount: overlays.length, hits };
   }
 
   const DESKTOP_VIEWPORTS: Array<[number, number]> = [
@@ -76,7 +74,10 @@ test.describe("map spacing", () => {
   }
 
   const LONGEST_DESIGNED = "projecting";
-  const LONGEST_POSSIBLE = "fiddling with the homelab";
+  const LONGEST_POSSIBLE = STATUS_WORDS.reduce<string>(
+    (longest, word) => (word.length > longest.length ? word : longest),
+    "",
+  );
 
   for (const [label, width, height, prefix] of [
     ["desktop", 1280, 900, "brisbane · currently "],
@@ -273,14 +274,16 @@ test.describe("the mobile map's legend", () => {
 
         const map = mapEl.getBoundingClientRect();
         const legend = legendEl.getBoundingClientRect();
-        const zoom = zoomEl.getBoundingClientRect();
-        const overlapW =
-          Math.min(legend.right, zoom.right) - Math.max(legend.left, zoom.left);
-        const overlapH =
-          Math.min(legend.bottom, zoom.bottom) - Math.max(legend.top, zoom.top);
+        const toBox = ({ left, right, top, bottom }: DOMRect) => ({
+          left,
+          right,
+          top,
+          bottom,
+        });
 
         return {
-          overlaps: overlapW > 0.5 && overlapH > 0.5,
+          legend: toBox(legend),
+          zoom: toBox(zoomEl.getBoundingClientRect()),
           insideMap:
             legend.left >= map.left - 0.5 &&
             legend.right <= map.right + 0.5 &&
@@ -297,7 +300,7 @@ test.describe("the mobile map's legend", () => {
         "legend and zoom controls inside the mobile map",
       ).not.toBeNull();
       expect(
-        measured!.overlaps,
+        overlaps(measured!.legend, measured!.zoom),
         `legend overlaps the zoom controls at ${width}x${height}`,
       ).toBe(false);
       expect(measured!.insideMap, "legend inside the map box").toBe(true);
