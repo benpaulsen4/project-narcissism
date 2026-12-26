@@ -353,6 +353,7 @@ export function initPanZoom(): void {
   }
 
   recomputeFit(true);
+  document.fonts.ready.then(() => recomputeFit(!userAdjusted));
 
   let resizePending = false;
   const resizeObserver = new ResizeObserver(() => {
