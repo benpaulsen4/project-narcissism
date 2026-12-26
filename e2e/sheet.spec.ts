@@ -156,6 +156,22 @@ test.describe("mobile reading sheet", () => {
     ).toBeFocused();
   });
 
+  test("back and forward are announced, but taps are not", async ({ page }) => {
+    await page.goto("/");
+    const announcer = page.locator("[data-announce]");
+    const home = await page.title();
+
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
+    await expect(page.locator("[data-sheet-close]")).toBeFocused();
+    await expect(announcer).toHaveText("");
+    const gruntify = await page.title();
+
+    await page.goBack();
+    await expect(announcer).toHaveText(home);
+    await page.goForward();
+    await expect(announcer).toHaveText(gruntify);
+  });
+
   test("opening another node from an open sheet swaps the panel", async ({
     page,
   }) => {

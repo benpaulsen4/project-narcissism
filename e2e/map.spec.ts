@@ -108,7 +108,7 @@ test.describe("map navigation", () => {
 
     const dimmed = page.locator('[data-node="gruntify"]').first();
     await expect(dimmed).toHaveAttribute("data-dimmed", "");
-    await expect(dimmed.locator("> span").first()).toHaveCSS("opacity", "0.7");
+    await expect(dimmed.locator("> span").first()).toHaveCSS("opacity", "0.8");
 
     const related = page.locator('[data-node="frontend"]').first();
     await expect(related.locator("> span").first()).toHaveCSS("opacity", "1");

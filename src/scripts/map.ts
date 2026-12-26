@@ -15,7 +15,7 @@ interface View {
 }
 
 function urlFor(view: View, narrow: boolean): string {
-  if (!view.open) return "/";
+  if (!view.open) return pathFor(CORE_ID);
   if (narrow && view.id === CORE_ID) return `/#${CORE_ID}`;
   return pathFor(view.id);
 }
@@ -80,18 +80,19 @@ export function initMap(): void {
     trace(view.id === CORE_ID ? null : view.id);
   };
 
-  // On narrow screens focus moves into the sheet instead.
   const announce = () => {
-    if (announcer && !narrow.matches) announcer.textContent = document.title;
+    if (announcer) announcer.textContent = document.title;
   };
 
   const open = (id: string, from: HTMLElement | null) => {
     opener = from;
     select({ id, open: true }, { push: true });
-    announce();
+    // On narrow screens a tap moves focus into the sheet instead of announcing.
     if (narrow.matches) {
       // Wait a frame: the sheet is still visibility: hidden here.
       requestAnimationFrame(() => closer?.focus({ preventScroll: true }));
+    } else {
+      announce();
     }
   };
 

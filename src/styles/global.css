@@ -120,7 +120,7 @@
     transition: opacity 300ms;
   }
   [data-node][data-dimmed] > * {
-    opacity: 0.7;
+    opacity: 0.8;
   }
 
   [data-node][data-kind="core"] [data-dot] {
