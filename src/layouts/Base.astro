@@ -18,6 +18,7 @@ const { title, description, canonicalPath, ogImage } = Astro.props;
 const site = Astro.site ?? new URL("https://benpaulsen.tech");
 const canonical = canonicalPath ? new URL(canonicalPath, site).href : undefined;
 const og = new URL(ogImage ?? "/og/ben.png", site).href;
+const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -40,5 +41,13 @@ const og = new URL(ogImage ?? "/og/ben.png", site).href;
   </head>
   <body class="bg-canvas text-ink font-display">
     <slot />
+    {beacon && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: beacon })}
+      />
+    )}
   </body>
 </html>

@@ -5,6 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["html", { open: "never" }], ["list"]] : "list",
   // 4399 is a dedicated port a stray `astro dev` (4321) or `astro preview`
   // (4322/4321) would not already be sitting on, kept in sync with
   // webServer.url below so the two cannot drift apart.

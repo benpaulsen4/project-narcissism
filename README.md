@@ -16,7 +16,7 @@ node swaps the detail panel and updates the URL without a page load.
 
 ## Getting started
 
-Requires Node >= 22.12 and pnpm 11.
+Requires Node 24 and pnpm 11.
 
 ```bash
 pnpm install
