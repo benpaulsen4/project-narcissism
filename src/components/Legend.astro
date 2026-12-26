@@ -24,12 +24,10 @@ const items = [
       : "gap-[18px] text-[10.5px]",
   ]}
 >
-  {
-    items.map((item) => (
-      <span class="flex items-center gap-[7px]">
-        <span class={`block size-1.5 rounded-full ${item.dot}`} />
-        {item.label}
-      </span>
-    ))
-  }
+  {items.map((item) => (
+    <span class="flex items-center gap-[7px]">
+      <span class={`block size-1.5 rounded-full ${item.dot}`} />
+      {item.label}
+    </span>
+  ))}
 </div>

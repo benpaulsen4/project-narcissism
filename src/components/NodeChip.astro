@@ -62,30 +62,31 @@ const box = mobile
   <span class="flex items-center" class:list={[box.row]}>
     <span
       data-dot
-      class:list={["block shrink-0 rounded-full", dotClass, box.dot]}></span>
+      class:list={["block shrink-0 rounded-full", dotClass, box.dot]}
+    ></span>
     <span
       class="font-display font-semibold tracking-tight"
-      class:list={[box.label]}>{node.label}</span
+      class:list={[box.label]}
     >
+      {node.label}
+    </span>
   </span>
-  {
-    node.kind === "core" ? (
-      <span
-        data-status={mobile ? "short" : ""}
-        class="text-ink/45 block font-mono"
-        class:list={[box.status]}
-      >
-        {mobile ? `currently ${status}` : `brisbane · currently ${status}`}
-      </span>
-    ) : (
-      <span
-        class="text-ink/38 block font-mono font-medium tracking-[0.14em] whitespace-nowrap"
-        class:list={[box.meta]}
-      >
-        {node.meta}
-      </span>
-    )
-  }
+  {node.kind === "core" ? (
+    <span
+      data-status={mobile ? "short" : ""}
+      class="text-ink/45 block font-mono"
+      class:list={[box.status]}
+    >
+      {mobile ? `currently ${status}` : `brisbane · currently ${status}`}
+    </span>
+  ) : (
+    <span
+      class="text-ink/38 block font-mono font-medium tracking-[0.14em] whitespace-nowrap"
+      class:list={[box.meta]}
+    >
+      {node.meta}
+    </span>
+  )}
 </a>
 
 <style>

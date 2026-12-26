@@ -24,41 +24,34 @@ const links = [
      `whitespace-nowrap`, so a flex row that is too narrow spills rather than
      compressing. 1024 leaves ~217px of slack, which is enough that the row
      cannot be tipped over by a font fallback. -->
-<header
-  class="flex h-16 flex-none items-center justify-between gap-4 border-b border-white/7 px-7 max-md:h-14 max-md:px-5"
->
+<header class="flex h-16 flex-none items-center justify-between gap-4 border-b border-white/7 px-7 max-md:h-14 max-md:px-5">
   <div class="flex items-center gap-3.5">
     <a
       href="/"
       class="font-display text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap no-underline"
-      >ben.paulsen</a
     >
-    <span
-      class="text-ink/38 font-mono text-[10.5px] font-medium tracking-[0.14em] whitespace-nowrap max-lg:hidden"
-    >
+      ben.paulsen
+    </a>
+    <span class="text-ink/38 font-mono text-[10.5px] font-medium tracking-[0.14em] whitespace-nowrap max-lg:hidden">
       SOFTWARE DEVELOPER · BRISBANE AU
     </span>
   </div>
   <div class="flex items-center gap-[22px]">
-    <span
-      class="text-accent font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap max-lg:hidden"
-    >
+    <span class="text-accent font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap max-lg:hidden">
       OPEN TO INTERESTING WORK
     </span>
     <nav
       class="flex gap-4 font-mono text-[12px] font-medium"
       aria-label="Contact"
     >
-      {
-        links.map((link) => (
-          <a
-            href={link.href}
-            class="text-ink/72 decoration-ink/35 underline underline-offset-[3px]"
-          >
-            {link.label}
-          </a>
-        ))
-      }
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class="text-ink/72 decoration-ink/35 underline underline-offset-[3px]"
+        >
+          {link.label}
+        </a>
+      ))}
     </nav>
   </div>
 </header>

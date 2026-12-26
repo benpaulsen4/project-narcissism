@@ -56,9 +56,7 @@ const Heading = active ? "h1" : "h2";
   inert={active ? undefined : true}
   class="desktop:px-[30px] desktop:pt-6 desktop:pb-6 desktop:top-0 absolute inset-x-0 top-11 bottom-0 translate-y-2.5 overflow-auto px-5 pt-[18px] pb-[26px] opacity-0 transition-[opacity,transform] duration-[380ms] data-active:translate-y-0 data-active:opacity-100"
 >
-  <Heading
-    class="font-display desktop:text-[30px] m-0 text-[21px] font-bold tracking-[-0.03em]"
-  >
+  <Heading class="font-display desktop:text-[30px] m-0 text-[21px] font-bold tracking-[-0.03em]">
     {node.label}
   </Heading>
   <p
@@ -67,128 +65,108 @@ const Heading = active ? "h1" : "h2";
     {node.eyebrow}
   </p>
 
-  {
-    node.screenshot && (
-      <Image
-        src={node.screenshot}
-        alt={`${node.label} screenshot`}
-        widths={[400, 800]}
-        sizes="380px"
-        class="mt-[18px] w-full max-w-[380px] rounded-[10px] border border-white/9 object-cover"
-      />
-    )
-  }
+  {node.screenshot && (
+    <Image
+      src={node.screenshot}
+      alt={`${node.label} screenshot`}
+      widths={[400, 800]}
+      sizes="380px"
+      class="mt-[18px] w-full max-w-[380px] rounded-[10px] border border-white/9 object-cover"
+    />
+  )}
 
-  <div
-    class="prose-panel font-display text-ink/70 desktop:text-[15px]/[1.62] mt-5 text-[14px]/[1.6]"
-  >
+  <div class="prose-panel font-display text-ink/70 desktop:text-[15px]/[1.62] mt-5 text-[14px]/[1.6]">
     <Content />
   </div>
 
-  {
-    stats && (
-      <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
-        {stats.map((s) => (
-          <div class="bg-panel px-4 py-[14px]">
-            <p class="font-display m-0 text-[20px] font-bold">{s.value}</p>
-            <p class="text-ink/40 m-0 mt-1 font-mono text-[10px] font-medium tracking-[0.13em]">
-              {s.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.tags && (
-      <div class="text-ink/80 mt-5 flex flex-wrap gap-2 font-mono text-[12px] font-medium">
-        {node.tags.map((tag) => (
-          <span class="rounded-lg border border-white/13 px-3 py-[7px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.highlights && (
-      <div class="mt-[22px] flex flex-col gap-[14px]">
-        {node.highlights.map((h) => (
-          <div>
-            <p class="text-accent m-0 font-mono text-[10.5px] font-medium tracking-[0.13em]">
-              {h.label}
-            </p>
-            <p class="font-display text-ink/62 mt-1.5 mb-0 text-[14px]/[1.6]">
-              {h.body}
-            </p>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.previous && (
-      <>
-        <p class="text-ink/35 mt-6 mb-0 font-mono text-[10.5px] font-medium tracking-[0.14em]">
-          BEFORE THIS
-        </p>
-        <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
-          {node.previous.map((p) => (
-            <div class="bg-panel px-4 py-[13px]">
-              <p class="font-display m-0 text-[14.5px] font-semibold">
-                {p.name}
-              </p>
-              <p class="text-ink/42 m-0 mt-[3px] font-mono text-[12px]">
-                {p.role}
-              </p>
-            </div>
-          ))}
+  {stats && (
+    <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
+      {stats.map((s) => (
+        <div class="bg-panel px-4 py-[14px]">
+          <p class="font-display m-0 text-[20px] font-bold">{s.value}</p>
+          <p class="text-ink/40 m-0 mt-1 font-mono text-[10px] font-medium tracking-[0.13em]">
+            {s.label}
+          </p>
         </div>
-      </>
-    )
-  }
+      ))}
+    </div>
+  )}
 
-  {
-    node.stack && (
-      <p class="text-ink/45 mt-[18px] mb-0 font-mono text-[11.5px] font-medium tracking-[0.1em]">
-        {node.stack}
+  {node.tags && (
+    <div class="text-ink/80 mt-5 flex flex-wrap gap-2 font-mono text-[12px] font-medium">
+      {node.tags.map((tag) => (
+        <span class="rounded-lg border border-white/13 px-3 py-[7px]">
+          {tag}
+        </span>
+      ))}
+    </div>
+  )}
+
+  {node.highlights && (
+    <div class="mt-[22px] flex flex-col gap-[14px]">
+      {node.highlights.map((h) => (
+        <div>
+          <p class="text-accent m-0 font-mono text-[10.5px] font-medium tracking-[0.13em]">
+            {h.label}
+          </p>
+          <p class="font-display text-ink/62 mt-1.5 mb-0 text-[14px]/[1.6]">
+            {h.body}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {node.previous && (
+    <>
+      <p class="text-ink/35 mt-6 mb-0 font-mono text-[10.5px] font-medium tracking-[0.14em]">
+        BEFORE THIS
       </p>
-    )
-  }
-
-  {
-    node.links.length > 0 && (
-      <div class="mt-[18px] flex flex-wrap gap-[18px] font-mono text-[12.5px] font-medium">
-        {node.links.map((link) =>
-          link.href ? (
-            <a
-              href={link.href}
-              class={
-                link.accent
-                  ? "underline underline-offset-[3px]"
-                  : "text-ink/60 underline underline-offset-[3px]"
-              }
-            >
-              {link.label}
-            </a>
-          ) : (
-            <span class="text-ink/40">{link.label}</span>
-          ),
-        )}
+      <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
+        {node.previous.map((p) => (
+          <div class="bg-panel px-4 py-[13px]">
+            <p class="font-display m-0 text-[14.5px] font-semibold">{p.name}</p>
+            <p class="text-ink/42 m-0 mt-[3px] font-mono text-[12px]">
+              {p.role}
+            </p>
+          </div>
+        ))}
       </div>
-    )
-  }
+    </>
+  )}
 
-  {
-    node.kind !== "core" && wired && (
-      <p class="text-ink/40 mt-[22px] mb-0 font-mono text-[12.5px]">
-        wired to → {wired}
-      </p>
-    )
-  }
+  {node.stack && (
+    <p class="text-ink/45 mt-[18px] mb-0 font-mono text-[11.5px] font-medium tracking-[0.1em]">
+      {node.stack}
+    </p>
+  )}
+
+  {node.links.length > 0 && (
+    <div class="mt-[18px] flex flex-wrap gap-[18px] font-mono text-[12.5px] font-medium">
+      {node.links.map((link) =>
+        link.href ? (
+          <a
+            href={link.href}
+            class={
+              link.accent
+                ? "underline underline-offset-[3px]"
+                : "text-ink/60 underline underline-offset-[3px]"
+            }
+          >
+            {link.label}
+          </a>
+        ) : (
+          <span class="text-ink/40">{link.label}</span>
+        ),
+      )}
+    </div>
+  )}
+
+  {node.kind !== "core" && wired && (
+    <p class="text-ink/40 mt-[22px] mb-0 font-mono text-[12.5px]">
+      wired to → {wired}
+    </p>
+  )}
 </article>
 
 <style>

@@ -23,9 +23,7 @@ const sheetOpen = activeId !== "ben";
 <div class="flex h-dvh flex-col overflow-hidden">
   <Header />
 
-  <div
-    class="max-desktop:flex max-desktop:flex-col grid min-h-0 flex-1 grid-cols-[1fr_440px]"
-  >
+  <div class="max-desktop:flex max-desktop:flex-col grid min-h-0 flex-1 grid-cols-[1fr_440px]">
     <nav
       class="max-desktop:min-h-0 max-desktop:flex-1 relative"
       aria-label="System map"
@@ -67,26 +65,24 @@ const sheetOpen = activeId !== "ben";
              real link to `/` so it still works with no JavaScript — from a
              node route it is a navigation, and from `/#ben` it simply
              drops the fragment that was holding the sheet open. -->
-        <div
-          class="bg-panel desktop:hidden absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-end rounded-t-2xl px-3"
-        >
+        <div class="bg-panel desktop:hidden absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-end rounded-t-2xl px-3">
           <span
             class="bg-ink/20 pointer-events-none absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full"
-            aria-hidden="true"></span>
+            aria-hidden="true"
+          ></span>
           <a
             data-sheet-close
             href="/"
             aria-label="Close reading panel"
             class="text-ink/60 flex size-8 items-center justify-center rounded-full border border-white/12 font-mono text-[13px] leading-none no-underline"
-            >✕</a
           >
+            ✕
+          </a>
         </div>
 
-        {
-          nodes.map((node) => (
-            <Panel node={node} nodes={nodes} active={node.id === activeId} />
-          ))
-        }
+        {nodes.map((node) => (
+          <Panel node={node} nodes={nodes} active={node.id === activeId} />
+        ))}
       </div>
     </div>
   </div>

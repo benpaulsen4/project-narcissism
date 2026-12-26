@@ -191,7 +191,6 @@ playwright-report/
 
 ```astro
 ---
-
 ---
 
 <html lang="en">
@@ -1378,14 +1377,16 @@ const dotClass = {
     <span
       class="font-display font-semibold tracking-tight"
       class:list={[variant === "mobile" ? "text-[11.5px]" : "text-[15px]"]}
-      >{node.label}</span
     >
+      {node.label}
+    </span>
   </span>
   <span
     class="text-ink/38 mt-1 block font-mono font-medium tracking-[0.14em]"
     class:list={[variant === "mobile" ? "text-[7.5px]" : "text-[9.5px]"]}
-    >{node.meta}</span
   >
+    {node.meta}
+  </span>
 </a>
 ```
 
@@ -1414,14 +1415,12 @@ const items = [
     variant === "mobile" ? "gap-3 text-[8.5px]" : "gap-[18px] text-[10.5px]",
   ]}
 >
-  {
-    items.map((item) => (
-      <span class="flex items-center gap-[7px]">
-        <span class={`block size-1.5 rounded-full ${item.dot}`} />
-        {item.label}
-      </span>
-    ))
-  }
+  {items.map((item) => (
+    <span class="flex items-center gap-[7px]">
+      <span class={`block size-1.5 rounded-full ${item.dot}`} />
+      {item.label}
+    </span>
+  ))}
 </div>
 ```
 
@@ -1481,48 +1480,42 @@ const VH = 1000;
         class="text-ink/20 [stroke-dasharray:5_7] motion-safe:[animation:bpDash_24s_linear_infinite]"
         stroke-width={mobile ? 1.1 : 1.3}
       >
-        {
-          edges.map((e) => {
-            const a = posOf(e.a);
-            const b = posOf(e.b);
-            return (
-              <line
-                data-edge={edgeKey(e)}
-                x1={a.x * VW}
-                y1={a.y * VH}
-                x2={b.x * VW}
-                y2={b.y * VH}
-              />
-            );
-          })
-        }
+        {edges.map((e) => {
+          const a = posOf(e.a);
+          const b = posOf(e.b);
+          return (
+            <line
+              data-edge={edgeKey(e)}
+              x1={a.x * VW}
+              y1={a.y * VH}
+              x2={b.x * VW}
+              y2={b.y * VH}
+            />
+          );
+        })}
       </g>
     </svg>
 
-    {
-      nodes.map((node) => (
-        <NodeChip node={node} variant={variant} active={node.id === activeId} />
-      ))
-    }
+    {nodes.map((node) => (
+      <NodeChip node={node} variant={variant} active={node.id === activeId} />
+    ))}
   </div>
 
-  {
-    !mobile && (
-      <>
-        <p class="text-ink/34 absolute top-[22px] left-[26px] z-4 m-0 font-mono text-[11px] font-medium tracking-[0.16em]">
-          SYSTEM MAP · HOVER TO TRACE · CLICK TO OPEN
-        </p>
-        <div class="absolute bottom-[22px] left-[26px] z-4">
-          <Legend variant="desktop" />
-        </div>
-        <p class="text-ink/28 absolute right-[26px] bottom-[22px] z-4 m-0 font-mono text-[10.5px]">
-          {nodes.length} nodes · {edges.length} edges · uptime{" "}
-          <span data-career-years />
-          yrs
-        </p>
-      </>
-    )
-  }
+  {!mobile && (
+    <>
+      <p class="text-ink/34 absolute top-[22px] left-[26px] z-4 m-0 font-mono text-[11px] font-medium tracking-[0.16em]">
+        SYSTEM MAP · HOVER TO TRACE · CLICK TO OPEN
+      </p>
+      <div class="absolute bottom-[22px] left-[26px] z-4">
+        <Legend variant="desktop" />
+      </div>
+      <p class="text-ink/28 absolute right-[26px] bottom-[22px] z-4 m-0 font-mono text-[10.5px]">
+        {nodes.length} nodes · {edges.length} edges · uptime{" "}
+        <span data-career-years />
+        yrs
+      </p>
+    </>
+  )}
 </div>
 ```
 
@@ -1640,9 +1633,7 @@ const stats = node.stats?.map((s) => ({
   inert={active ? undefined : true}
   class="absolute inset-0 translate-y-2.5 overflow-auto px-5 pt-[18px] pb-[26px] opacity-0 transition-[opacity,transform] duration-[380ms] data-active:translate-y-0 data-active:opacity-100 md:px-[30px] md:pt-0 md:pb-6"
 >
-  <h1
-    class="font-display m-0 text-[21px] font-bold tracking-[-0.03em] md:text-[30px]"
-  >
+  <h1 class="font-display m-0 text-[21px] font-bold tracking-[-0.03em] md:text-[30px]">
     {node.label}
   </h1>
   <p
@@ -1651,128 +1642,108 @@ const stats = node.stats?.map((s) => ({
     {node.eyebrow}
   </p>
 
-  {
-    node.screenshot && (
-      <Image
-        src={node.screenshot}
-        alt={`${node.label} screenshot`}
-        widths={[400, 800]}
-        sizes="(max-width: 900px) 90vw, 380px"
-        class="mt-[18px] h-[132px] w-full rounded-[10px] border border-white/9 object-cover md:h-[158px]"
-      />
-    )
-  }
+  {node.screenshot && (
+    <Image
+      src={node.screenshot}
+      alt={`${node.label} screenshot`}
+      widths={[400, 800]}
+      sizes="(max-width: 900px) 90vw, 380px"
+      class="mt-[18px] h-[132px] w-full rounded-[10px] border border-white/9 object-cover md:h-[158px]"
+    />
+  )}
 
-  <div
-    class="prose-panel font-display text-ink/70 mt-5 text-[14px]/[1.6] md:text-[15px]/[1.62]"
-  >
+  <div class="prose-panel font-display text-ink/70 mt-5 text-[14px]/[1.6] md:text-[15px]/[1.62]">
     <Content />
   </div>
 
-  {
-    stats && (
-      <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
-        {stats.map((s) => (
-          <div class="bg-panel px-4 py-[14px]">
-            <p class="font-display m-0 text-[20px] font-bold">{s.value}</p>
-            <p class="text-ink/40 m-0 mt-1 font-mono text-[10px] font-medium tracking-[0.13em]">
-              {s.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.tags && (
-      <div class="text-ink/80 mt-5 flex flex-wrap gap-2 font-mono text-[12px] font-medium">
-        {node.tags.map((tag) => (
-          <span class="rounded-lg border border-white/13 px-3 py-[7px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.highlights && (
-      <div class="mt-[22px] flex flex-col gap-[14px]">
-        {node.highlights.map((h) => (
-          <div>
-            <p class="text-accent m-0 font-mono text-[10.5px] font-medium tracking-[0.13em]">
-              {h.label}
-            </p>
-            <p class="font-display text-ink/62 mt-1.5 mb-0 text-[14px]/[1.6]">
-              {h.body}
-            </p>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  {
-    node.previous && (
-      <>
-        <p class="text-ink/35 mt-6 mb-0 font-mono text-[10.5px] font-medium tracking-[0.14em]">
-          BEFORE THIS
-        </p>
-        <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
-          {node.previous.map((p) => (
-            <div class="bg-panel px-4 py-[13px]">
-              <p class="font-display m-0 text-[14.5px] font-semibold">
-                {p.name}
-              </p>
-              <p class="text-ink/42 m-0 mt-[3px] font-mono text-[12px]">
-                {p.role}
-              </p>
-            </div>
-          ))}
+  {stats && (
+    <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
+      {stats.map((s) => (
+        <div class="bg-panel px-4 py-[14px]">
+          <p class="font-display m-0 text-[20px] font-bold">{s.value}</p>
+          <p class="text-ink/40 m-0 mt-1 font-mono text-[10px] font-medium tracking-[0.13em]">
+            {s.label}
+          </p>
         </div>
-      </>
-    )
-  }
+      ))}
+    </div>
+  )}
 
-  {
-    node.stack && (
-      <p class="text-ink/45 mt-[18px] mb-0 font-mono text-[11.5px] font-medium tracking-[0.1em]">
-        {node.stack}
+  {node.tags && (
+    <div class="text-ink/80 mt-5 flex flex-wrap gap-2 font-mono text-[12px] font-medium">
+      {node.tags.map((tag) => (
+        <span class="rounded-lg border border-white/13 px-3 py-[7px]">
+          {tag}
+        </span>
+      ))}
+    </div>
+  )}
+
+  {node.highlights && (
+    <div class="mt-[22px] flex flex-col gap-[14px]">
+      {node.highlights.map((h) => (
+        <div>
+          <p class="text-accent m-0 font-mono text-[10.5px] font-medium tracking-[0.13em]">
+            {h.label}
+          </p>
+          <p class="font-display text-ink/62 mt-1.5 mb-0 text-[14px]/[1.6]">
+            {h.body}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {node.previous && (
+    <>
+      <p class="text-ink/35 mt-6 mb-0 font-mono text-[10.5px] font-medium tracking-[0.14em]">
+        BEFORE THIS
       </p>
-    )
-  }
-
-  {
-    node.links.length > 0 && (
-      <div class="mt-[18px] flex flex-wrap gap-[18px] font-mono text-[12.5px] font-medium">
-        {node.links.map((link) =>
-          link.href ? (
-            <a
-              href={link.href}
-              class={
-                link.accent
-                  ? "text-accent underline underline-offset-[3px]"
-                  : "text-ink/60 underline underline-offset-[3px]"
-              }
-            >
-              {link.label}
-            </a>
-          ) : (
-            <span class="text-ink/40">{link.label}</span>
-          ),
-        )}
+      <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] border border-white/8 bg-white/8">
+        {node.previous.map((p) => (
+          <div class="bg-panel px-4 py-[13px]">
+            <p class="font-display m-0 text-[14.5px] font-semibold">{p.name}</p>
+            <p class="text-ink/42 m-0 mt-[3px] font-mono text-[12px]">
+              {p.role}
+            </p>
+          </div>
+        ))}
       </div>
-    )
-  }
+    </>
+  )}
 
-  {
-    wired && (
-      <p class="text-ink/40 mt-[22px] mb-0 font-mono text-[12.5px]">
-        wired to → {wired}
-      </p>
-    )
-  }
+  {node.stack && (
+    <p class="text-ink/45 mt-[18px] mb-0 font-mono text-[11.5px] font-medium tracking-[0.1em]">
+      {node.stack}
+    </p>
+  )}
+
+  {node.links.length > 0 && (
+    <div class="mt-[18px] flex flex-wrap gap-[18px] font-mono text-[12.5px] font-medium">
+      {node.links.map((link) =>
+        link.href ? (
+          <a
+            href={link.href}
+            class={
+              link.accent
+                ? "text-accent underline underline-offset-[3px]"
+                : "text-ink/60 underline underline-offset-[3px]"
+            }
+          >
+            {link.label}
+          </a>
+        ) : (
+          <span class="text-ink/40">{link.label}</span>
+        ),
+      )}
+    </div>
+  )}
+
+  {wired && (
+    <p class="text-ink/40 mt-[22px] mb-0 font-mono text-[12.5px]">
+      wired to → {wired}
+    </p>
+  )}
 </article>
 
 <style>
@@ -1813,11 +1784,9 @@ const nodes = await loadNodes();
   <main class="grid h-screen grid-cols-[1fr_440px]">
     <Map nodes={nodes} activeId="ben" variant="desktop" />
     <div class="bg-panel relative min-h-0 border-l border-white/8">
-      {
-        nodes.map((node) => (
-          <Panel node={node} nodes={nodes} active={node.id === "ben"} />
-        ))
-      }
+      {nodes.map((node) => (
+        <Panel node={node} nodes={nodes} active={node.id === "ben"} />
+      ))}
     </div>
   </main>
 </Base>
@@ -1874,45 +1843,34 @@ const links = [
 ];
 ---
 
-<header
-  class="flex h-16 flex-none items-center justify-between border-b border-white/7 px-7 max-md:h-auto max-md:flex-col max-md:items-start max-md:gap-2 max-md:px-5 max-md:pt-4 max-md:pb-3"
->
-  <div
-    class="flex items-center gap-3.5 max-md:flex-col max-md:items-start max-md:gap-0.5"
-  >
+<header class="flex h-16 flex-none items-center justify-between border-b border-white/7 px-7 max-md:h-auto max-md:flex-col max-md:items-start max-md:gap-2 max-md:px-5 max-md:pt-4 max-md:pb-3">
+  <div class="flex items-center gap-3.5 max-md:flex-col max-md:items-start max-md:gap-0.5">
     <a
       href="/"
       class="font-display text-ink text-base font-bold tracking-[-0.02em] no-underline"
-      >ben.paulsen</a
     >
-    <span
-      class="text-ink/38 font-mono text-[10.5px] font-medium tracking-[0.14em]"
-    >
+      ben.paulsen
+    </a>
+    <span class="text-ink/38 font-mono text-[10.5px] font-medium tracking-[0.14em]">
       SOFTWARE DEVELOPER · BRISBANE AU
     </span>
   </div>
-  <div
-    class="flex items-center gap-[22px] max-md:w-full max-md:justify-between"
-  >
-    <span
-      class="text-accent font-mono text-[11px] font-medium tracking-[0.12em]"
-    >
+  <div class="flex items-center gap-[22px] max-md:w-full max-md:justify-between">
+    <span class="text-accent font-mono text-[11px] font-medium tracking-[0.12em]">
       OPEN TO INTERESTING WORK
     </span>
     <nav
       class="flex gap-4 font-mono text-[12px] font-medium"
       aria-label="Contact"
     >
-      {
-        links.map((link) => (
-          <a
-            href={link.href}
-            class="text-ink/72 decoration-ink/35 underline underline-offset-[3px]"
-          >
-            {link.label}
-          </a>
-        ))
-      }
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class="text-ink/72 decoration-ink/35 underline underline-offset-[3px]"
+        >
+          {link.label}
+        </a>
+      ))}
     </nav>
   </div>
 </header>
@@ -1940,9 +1898,7 @@ const { nodes, activeId } = Astro.props;
 <div class="flex h-dvh flex-col overflow-hidden">
   <Header />
 
-  <div
-    class="grid min-h-0 flex-1 grid-cols-[1fr_440px] max-md:flex max-md:flex-col"
-  >
+  <div class="grid min-h-0 flex-1 grid-cols-[1fr_440px] max-md:flex max-md:flex-col">
     <nav class="relative max-md:flex-none" aria-label="System map">
       <div class="h-full max-md:hidden">
         <Map nodes={nodes} activeId={activeId} variant="desktop" />
@@ -1952,14 +1908,10 @@ const { nodes, activeId } = Astro.props;
       </div>
     </nav>
 
-    <div
-      class="bg-panel relative min-h-0 border-l border-white/8 max-md:flex-1 max-md:border-t max-md:border-l-0"
-    >
-      {
-        nodes.map((node) => (
-          <Panel node={node} nodes={nodes} active={node.id === activeId} />
-        ))
-      }
+    <div class="bg-panel relative min-h-0 border-l border-white/8 max-md:flex-1 max-md:border-t max-md:border-l-0">
+      {nodes.map((node) => (
+        <Panel node={node} nodes={nodes} active={node.id === activeId} />
+      ))}
     </div>
   </div>
 </div>
@@ -2306,26 +2258,24 @@ Astro bundles and hashes this automatically; no `is:inline`, and no `client:*` d
 In `src/components/NodeChip.astro`, replace the `node.meta` span for the core node only. Change the meta block to:
 
 ```astro
-{
-  node.kind === "core" ? (
-    <span
-      data-status={variant === "mobile" ? "short" : ""}
-      class="text-ink/45 mt-1.5 block font-mono"
-      class:list={[variant === "mobile" ? "text-[8.5px]" : "text-[11.5px]"]}
-    >
-      {variant === "mobile"
-        ? "currently working"
-        : "brisbane · currently working"}
-    </span>
-  ) : (
-    <span
-      class="text-ink/38 mt-1 block font-mono font-medium tracking-[0.14em]"
-      class:list={[variant === "mobile" ? "text-[7.5px]" : "text-[9.5px]"]}
-    >
-      {node.meta}
-    </span>
-  )
-}
+{node.kind === "core" ? (
+  <span
+    data-status={variant === "mobile" ? "short" : ""}
+    class="text-ink/45 mt-1.5 block font-mono"
+    class:list={[variant === "mobile" ? "text-[8.5px]" : "text-[11.5px]"]}
+  >
+    {variant === "mobile"
+      ? "currently working"
+      : "brisbane · currently working"}
+  </span>
+) : (
+  <span
+    class="text-ink/38 mt-1 block font-mono font-medium tracking-[0.14em]"
+    class:list={[variant === "mobile" ? "text-[7.5px]" : "text-[9.5px]"]}
+  >
+    {node.meta}
+  </span>
+)}
 ```
 
 The server-rendered fallback text means the line is never empty before the island runs.
@@ -2378,41 +2328,39 @@ git commit -m "feat: add map interaction island with history routing and status 
 Inside the map container, in the `mobile` branch (add an `{ mobile && (...) }` block mirroring the desktop one):
 
 ```astro
-{
-  mobile && (
-    <>
-      <p class="text-ink/30 pointer-events-none absolute top-2.5 left-4 z-6 m-0 font-mono text-[8.5px] font-medium tracking-[0.12em]">
-        DRAG TO PAN · PINCH TO ZOOM
-      </p>
-      <div class="absolute right-3 bottom-2.5 z-6 flex gap-1.5">
-        <button
-          type="button"
-          data-zoom="out"
-          aria-label="Zoom out"
-          class="bg-canvas/82 text-ink size-[30px] rounded-lg border border-white/16 font-mono text-[15px] font-medium"
-        >
-          −
-        </button>
-        <button
-          type="button"
-          data-zoom="reset"
-          aria-label="Fit map"
-          class="bg-canvas/82 text-ink h-[30px] rounded-lg border border-white/16 px-2.5 font-mono text-[9px] font-medium tracking-[0.1em]"
-        >
-          FIT
-        </button>
-        <button
-          type="button"
-          data-zoom="in"
-          aria-label="Zoom in"
-          class="bg-canvas/82 text-ink size-[30px] rounded-lg border border-white/16 font-mono text-[15px] font-medium"
-        >
-          +
-        </button>
-      </div>
-    </>
-  )
-}
+{mobile && (
+  <>
+    <p class="text-ink/30 pointer-events-none absolute top-2.5 left-4 z-6 m-0 font-mono text-[8.5px] font-medium tracking-[0.12em]">
+      DRAG TO PAN · PINCH TO ZOOM
+    </p>
+    <div class="absolute right-3 bottom-2.5 z-6 flex gap-1.5">
+      <button
+        type="button"
+        data-zoom="out"
+        aria-label="Zoom out"
+        class="bg-canvas/82 text-ink size-[30px] rounded-lg border border-white/16 font-mono text-[15px] font-medium"
+      >
+        −
+      </button>
+      <button
+        type="button"
+        data-zoom="reset"
+        aria-label="Fit map"
+        class="bg-canvas/82 text-ink h-[30px] rounded-lg border border-white/16 px-2.5 font-mono text-[9px] font-medium tracking-[0.1em]"
+      >
+        FIT
+      </button>
+      <button
+        type="button"
+        data-zoom="in"
+        aria-label="Zoom in"
+        class="bg-canvas/82 text-ink size-[30px] rounded-lg border border-white/16 font-mono text-[15px] font-medium"
+      >
+        +
+      </button>
+    </div>
+  </>
+)}
 ```
 
 Also set the initial transform on the mobile inner element so the map starts fitted — add `style={mobile ? "transform:scale(0.82)" : undefined}` to the `[data-map-inner]` div.
@@ -3040,12 +2988,8 @@ import Base from "../layouts/Base.astro";
   description="That page does not exist."
   canonicalPath="/404"
 >
-  <main
-    class="flex h-dvh flex-col items-center justify-center gap-4 px-6 text-center"
-  >
-    <p
-      class="text-ink/38 m-0 font-mono text-[11px] font-medium tracking-[0.2em]"
-    >
+  <main class="flex h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <p class="text-ink/38 m-0 font-mono text-[11px] font-medium tracking-[0.2em]">
       404 · NODE NOT FOUND
     </p>
     <h1 class="font-display m-0 text-[34px] font-bold tracking-[-0.03em]">
