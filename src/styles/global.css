@@ -15,16 +15,7 @@
   --font-display: "Space Grotesk Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* The width at which the map/panel switch from the mobile rendition
-     (full-width pan/zoom map, panel below) to the desktop one (map beside a
-     fixed 440px panel). Below this the desktop chips' fixed metrics collide
-     with each other in the narrowing map column, so the mobile rendition
-     covers that band instead — it was built for constrained space and
-     already works down to a much narrower viewport. This is the single
-     source of truth for that width: Screen.astro, Panel.astro and the
-     `--chip` reference in NodeChip.astro all key off `desktop:`/
-     `max-desktop:` generated from this value, so none of them can drift
-     from another. */
+  /* Below this, desktop chips collide, so the mobile map takes over. Read by map.ts. */
   --breakpoint-desktop: 1152px;
 }
 
@@ -80,7 +71,6 @@
 }
 
 @layer components {
-  /* Edge and node trace states. The island sets only these attributes. */
   [data-edge][data-traced] {
     stroke: var(--color-accent);
     stroke-width: 2;
@@ -93,17 +83,6 @@
     opacity: 0.32;
   }
 
-  /* Pulsing ring on the core node. It hangs off the node's own dot rather
-     than off the chip, so it is centred on that dot by construction at both
-     renditions and at any `--chip` scale. It used to be positioned against
-     the chip box with hand-tuned offsets in `--chip` units, which put it
-     ~2px right and ~4-5px below the dot's true centre — small at rest, then
-     multiplied into a visibly lopsided halo by the 3.6x pulse.
-
-     The dot is 6px and the ring is 7px, so the ring is inset by half a
-     pixel on each side: -0.5/6 of the dot's box. Expressing that as a
-     percentage rather than a length is what keeps it correct on desktop,
-     where the dot is itself scaled by `--chip`. */
   [data-node][data-kind="core"] [data-dot] {
     position: relative;
   }
@@ -121,12 +100,6 @@
     }
   }
 
-  /* The map caption's two lines, crossfaded by `data-hint` (see
-     src/scripts/hint.ts). Visibility follows the same asymmetry as the
-     sheet: restored with no delay, withdrawn only once the fade has
-     finished, so neither line is ever both invisible and still occupying
-     the accessibility tree. The server renders the pan/zoom line as the
-     visible one, so with no script the caption simply never changes. */
   [data-hint-pan],
   [data-hint-tap] {
     transition:
@@ -149,29 +122,6 @@
       visibility 0s;
   }
 
-  /* --- The mobile reading sheet ---------------------------------------
-
-     Above the breakpoint none of this applies: the panel is the grid's
-     second column, permanently beside the map. Below it the panel is an
-     overlay, so the map keeps the whole column at any orientation.
-
-     Openness is a function of the URL, expressed two ways so that it
-     survives with no JavaScript at all:
-
-       [data-open]  the server's answer for the route, stamped at build
-                    time for every node page (see Screen.astro)
-       :target      `/#ben`, the one state a path cannot express, because
-                    `/` already means "closed" (see NodeChip.astro)
-
-     The `:target` half is a fallback only. `history.pushState` does not
-     reliably update the document's indicated part, so once the island is
-     running a sheet closed from a cold `/#ben` load could be held open by
-     a fragment the URL no longer carries. The island stamps `data-js` on
-     the root element to stand the fallback down; `data-open` is then the
-     single source of truth.
-
-     `@variant` rather than a hand-written media query: the width lives in
-     `--breakpoint-desktop` above and must not be restated. */
   @variant max-desktop {
     [data-sheet] {
       position: fixed;
@@ -181,30 +131,21 @@
       opacity: 0;
       background: color-mix(in oklab, var(--color-canvas) 72%, transparent);
       backdrop-filter: blur(2px);
-      /* Visibility is held back until the fade-out has finished, so the
-         sheet is not yanked off screen mid-transition — but it is
-         restored with no delay at all on the way in. That asymmetry is
-         load-bearing rather than cosmetic: nothing inside a
-         `visibility: hidden` subtree can take focus, so a symmetric
-         260ms would mean the close control is not focusable at the
-         moment the sheet opens, and the keyboard would be left behind
-         on the map. */
       transition:
         opacity 260ms ease,
         visibility 0s linear 260ms;
     }
+    /* Opens /#ben without JavaScript. Turned off by data-js once map.ts runs. */
     [data-sheet][data-open],
     html:not([data-js]) [data-sheet]:has([data-panel="ben"]:target) {
       visibility: visible;
       opacity: 1;
+      /* No delay when opening: hidden elements cannot take focus. */
       transition:
         opacity 260ms ease,
         visibility 0s;
     }
 
-    /* The surface stops short of the top of the viewport on purpose: that
-       gap is the dismiss target, and it keeps the map visible behind the
-       sheet so it never reads as a page you have navigated to. */
     [data-sheet-surface] {
       inset: 5rem 0 0;
       border-top: 1px solid rgb(255 255 255 / 0.1);
@@ -222,7 +163,6 @@
     }
   }
 
-  /* The ben panel's contact links are pills, not underlined text. */
   [data-panel="ben"] a[href^="mailto:"] {
     border-radius: 9999px;
     background: var(--color-accent);

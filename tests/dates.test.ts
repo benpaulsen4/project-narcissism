@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAREER_START, careerYears, statusWord } from "../src/lib/dates";
 
-/** Brisbane is UTC+10 year round. 00:00 UTC = 10:00 Brisbane same day. */
 const bris = (isoLocal: string) => new Date(`${isoLocal}+10:00`);
-
-// Independently verified (not taken on faith from the brief) with
-// `Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Brisbane", weekday: "short" })`:
-// 2026-08-17T00:00:00+10:00 -> Mon
-// 2026-08-15T00:00:00+10:00 -> Sat
 
 describe("careerYears", () => {
   it("counts from CAREER_START", () => {
@@ -20,11 +14,9 @@ describe("careerYears", () => {
   });
 
   it("derives the year in Brisbane, not in UTC", () => {
-    // 20:00 UTC on Dec 31 is 06:00 Brisbane on Jan 1 -> already the new year.
     expect(careerYears(new Date("2026-12-31T20:00:00Z"))).toBe(
       2027 - CAREER_START,
     );
-    // 13:00 UTC on Dec 31 is 23:00 Brisbane on Dec 31 -> still the old year.
     expect(careerYears(new Date("2026-12-31T13:00:00Z"))).toBe(
       2026 - CAREER_START,
     );
@@ -58,7 +50,6 @@ describe("statusWord", () => {
 
   describe("working (weekday, hour 8-16)", () => {
     it("starts working at 8am, the start of the band", () => {
-      // 2026-08-17 is a Monday.
       expect(statusWord(bris("2026-08-17T08:00:00"))).toBe("working");
     });
 
@@ -73,7 +64,6 @@ describe("statusWord", () => {
 
   describe("weekend daytime fallback (hour 8-16, not a weekday)", () => {
     it("does not work at 8am on a weekend, the start of the band", () => {
-      // 2026-08-15 is a Saturday.
       expect(statusWord(bris("2026-08-15T08:00:00"))).toBe("projecting");
     });
 
@@ -133,7 +123,6 @@ describe("statusWord", () => {
   });
 
   it("is correct regardless of the caller's own timezone", () => {
-    // 22:00 UTC on Sunday is 08:00 Brisbane on Monday — a working hour.
     expect(statusWord(new Date("2026-08-16T22:00:00Z"))).toBe("working");
   });
 });

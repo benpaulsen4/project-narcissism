@@ -83,7 +83,7 @@ const nodes: GraphNode[] = [
 ];
 
 describe("buildEdges", () => {
-  it("produces the design's seventeen edges", () => {
+  it("produces seventeen edges", () => {
     expect(buildEdges(nodes)).toHaveLength(17);
   });
 
@@ -118,33 +118,33 @@ describe("neighbourIds", () => {
 });
 
 describe("wiredToLabel", () => {
-  it("matches the design for a capability — job first, then projects newest to oldest, core excluded", () => {
+  it("lists a capability's job then its projects, excluding core", () => {
     expect(wiredToLabel(nodes, "frontend")).toBe(
       "Gruntify · DeckOS · WatchThis · API Workshop · Imperfections",
     );
   });
 
-  it("matches the design for backend", () => {
+  it("lists what is wired to backend", () => {
     expect(wiredToLabel(nodes, "backend")).toBe(
       "Gruntify · DeckOS · WatchThis",
     );
   });
 
-  it("matches the design for platform", () => {
+  it("lists what is wired to platform", () => {
     expect(wiredToLabel(nodes, "platform")).toBe(
       "Gruntify · DeckOS · API Workshop",
     );
   });
 
-  it("matches the design for product", () => {
+  it("lists what is wired to product", () => {
     expect(wiredToLabel(nodes, "product")).toBe("Gruntify");
   });
 
-  it("matches the design for a project — capabilities in canonical order", () => {
+  it("lists a project's capabilities in order", () => {
     expect(wiredToLabel(nodes, "deckos")).toBe("frontend · backend · platform");
   });
 
-  it("matches the design for the job", () => {
+  it("lists the job's capabilities", () => {
     expect(wiredToLabel(nodes, "gruntify")).toBe(
       "frontend · backend · platform · product",
     );

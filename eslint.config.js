@@ -21,12 +21,7 @@ export default defineConfig(
     },
   },
   {
-    // Playwright's fixture-injecting callbacks require the leading
-    // parameter even when no fixtures are used, e.g.
-    // `test.beforeEach(async ({}, testInfo) => ...)`. That's a framework
-    // idiom, not dead code, so allow the empty object pattern there rather
-    // than rewriting e2e specs (out of scope for this task) or disabling
-    // the rule everywhere.
+    // Playwright fixtures need an empty first parameter.
     files: ["e2e/**/*.ts"],
     rules: {
       "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],

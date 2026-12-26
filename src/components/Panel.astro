@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import { Image } from "astro:assets";
-import { wiredToLabel, type GraphNode } from "../lib/graph";
+import { wiredToLabel } from "../lib/graph";
 import { careerYears } from "../lib/dates";
 import type { SiteNode } from "../lib/nodes";
 
@@ -14,7 +14,7 @@ interface Props {
 const { node, nodes, active } = Astro.props;
 const { Content } = await render(node.entry);
 
-const wired = wiredToLabel(nodes as GraphNode[], node.id);
+const wired = wiredToLabel(nodes, node.id);
 const years = careerYears();
 
 const eyebrowColour = {
@@ -30,25 +30,10 @@ const stats = node.stats?.map((s) => ({
   value: s.value.replace("%CAREER_YEARS%", String(years)),
 }));
 
-// All eleven panels ship on all eleven routes — that is the interaction, and
-// it is what lets a panel swap without a request. But it also meant every URL
-// carried eleven <h1>s, which is the one structural SEO risk in an
-// architecture whose whole point is being better indexed than what it
-// replaced. Only the route's own panel gets the <h1>; the other ten are
-// <h2>s. Crawlers read the server-rendered document, so this is decided at
-// build time per route and never has to change client-side.
+// Every panel ships on every route, so only the active one gets the h1.
 const Heading = active ? "h1" : "h2";
 ---
 
-<!-- The id is what makes `/#ben` expressible without JavaScript: it is the
-     only way to distinguish "core node open" from `/`, which the mobile
-     rendition reads as "sheet closed". Only the core node's is acted on
-     (see the sheet rules in global.css); the rest are stamped for
-     consistency rather than because anything targets them.
-
-     `top-11` clears the sheet's handle-and-close bar, which is chrome on
-     the sheet rather than on any one panel. Above the breakpoint there is
-     no bar and the panel fills its column as before. -->
 <article
   id={node.id}
   data-panel={node.id}

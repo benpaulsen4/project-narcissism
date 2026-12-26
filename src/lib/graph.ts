@@ -10,7 +10,6 @@ export type GraphNode = {
 
 export type Edge = { a: string; b: string };
 
-/** Order the "wired to →" line lists neighbours in. */
 const KIND_ORDER: NodeKind[] = [
   "capability",
   "job",
@@ -29,7 +28,6 @@ export function buildEdges(nodes: GraphNode[]): Edge[] {
 
   for (const node of nodes) {
     for (const target of node.wiredTo) {
-      // Undirected: canonicalise the pair so a→b and b→a collapse to one edge.
       const [a, b] = [node.id, target].sort();
       const key = `${a} ${b}`;
       if (seen.has(key)) continue;
@@ -60,7 +58,6 @@ export function wiredToLabel(nodes: GraphNode[], id: string): string {
     .filter((n): n is GraphNode => n !== undefined);
 
   const nonCore = neighbours.filter((n) => n.kind !== "core");
-  // Education nodes wire only to the core, so fall back rather than render nothing.
   const listed = nonCore.length > 0 ? nonCore : neighbours;
 
   return listed

@@ -23,18 +23,11 @@ jobs:
       - run: pnpm check
       - run: pnpm lint
 
-      # The pre-commit hook reformats staged files, so formatting drift only
-      # ever reaches this repo through a commit that bypassed it. Without a
-      # check here nothing holds the line, and the next hook run mixes
-      # formatting noise into whatever real diff happens to touch the file.
       - run: pnpm exec prettier --check .
 
       - run: pnpm test
       - run: pnpm build
 
-      # The e2e suite runs a `desktop` project on Chromium and a `mobile`
-      # project on WebKit (devices["iPhone 14 Pro"]) — both engines must be
-      # installed, not just Chromium, or the mobile project fails to launch.
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm e2e
 

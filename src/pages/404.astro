@@ -2,12 +2,6 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<!--
-  No canonicalPath: static output serves this file at `/404` with a 200, so
-  the route is crawlable and a self-canonical would have been an active
-  invitation to index it. `noindex` withdraws it properly — sitemap exclusion
-  alone does not, because a canonical is the stronger signal of the two.
--->
 <Base title="Not found — Ben Paulsen" description="That page does not exist.">
   <meta slot="head" name="robots" content="noindex" />
   <main class="flex h-dvh flex-col items-center justify-center gap-4 px-6 text-center">

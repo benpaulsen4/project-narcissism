@@ -4,18 +4,13 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
-  /**
-   * Omit for a page that should not be a canonical URL of its own. Static
-   * output serves `404.html` at `/404` with a 200, so a self-canonical there
-   * is an active invitation to index it — a stronger signal than leaving it
-   * out of the sitemap is at withdrawing one.
-   */
+  /** Omit for pages that should not be indexed under their own URL. */
   canonicalPath?: string;
   ogImage?: string;
 }
 
 const { title, description, canonicalPath, ogImage } = Astro.props;
-const site = Astro.site ?? new URL("https://benpaulsen.tech");
+const site = Astro.site!;
 const canonical = canonicalPath ? new URL(canonicalPath, site).href : undefined;
 const og = new URL(ogImage ?? "/og/ben.png", site).href;
 const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;

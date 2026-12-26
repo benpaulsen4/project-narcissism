@@ -1,46 +1,12 @@
-/**
- * The scale the mobile map opens at, and the ceiling the "FIT" button and the
- * runtime fit computation both respect. Map.astro renders it as the initial
- * inline transform so the map is already fitted before this module runs;
- * exported so the two cannot drift. (The e2e suite reads the transform after
- * apply() has run, so it would only ever have pinned this copy — a drift in
- * the markup would have shipped a flash of the wrong scale with a green
- * suite.)
- *
- * The mobile rendition now serves every box shape from a phone in portrait
- * down to a landscape phone barely 100px tall, and 0.82 only fits some of
- * them. computeFitScale() below derives the scale each box actually needs
- * and never goes ABOVE this constant — the approved phone/tablet view stays
- * exactly 0.82 — but drops BELOW it when the box is too short/narrow to fit
- * the content at 0.82 without clipping.
- */
 export const FIT_SCALE = 0.82;
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 2.4;
 const DRAG_THRESHOLD_PX = 6;
 
-/**
- * Fixed breathing room, in CSS px, between the outermost node chips and each
- * edge of the map. It applies to the fitted view AND to the limits of a pan,
- * which is the case that matters: without it a chip dragged to the edge sat
- * flush against the border, and against the map's own overlay UI.
- *
- * The insets are per-edge because that UI is not evenly distributed. The
- * "DRAG TO PAN - PINCH TO ZOOM" caption sits at the top-left and the
- * zoom/fit buttons at the bottom-right (30px tall, 10px up from the bottom),
- * so top and bottom need more clearance than the sides. Keep these in step
- * with the overlay offsets in Map.astro.
- */
+// Top and bottom are larger to clear the caption and zoom buttons in Map.astro.
 const EDGE_PADDING = { top: 24, right: 16, bottom: 44, left: 16 };
 
-/**
- * The most of one axis the padding may consume, as a fraction. A landscape
- * phone gives this map barely 100px of height, where a flat 68px of vertical
- * padding would leave less room for content than for breathing room and
- * crush the fit scale. Past this share both insets on the axis are scaled
- * down together, so their ratio - and with it the asymmetry that clears the
- * overlay UI - survives.
- */
+// Without this cap, a map under 227px tall (568x232, toolbars showing) fits much smaller.
 const MAX_PADDING_SHARE = 0.3;
 
 interface EdgePadding {
@@ -50,7 +16,6 @@ interface EdgePadding {
   left: number;
 }
 
-/** EDGE_PADDING, reduced on either axis that cannot afford it in full. */
 function paddingFor(hostW: number, hostH: number): EdgePadding {
   const fit = (start: number, end: number, host: number): [number, number] => {
     const budget = host * MAX_PADDING_SHARE;
@@ -67,17 +32,10 @@ function paddingFor(hostW: number, hostH: number): EdgePadding {
 interface ContentBox {
   width: number;
   height: number;
-  /** Offset of the content's center from the host box's center, unscaled. */
   offsetX: number;
   offsetY: number;
 }
 
-/**
- * The scale needed to fit `content` inside `hostW`x`hostH` with a small
- * padding allowance, capped at FIT_SCALE so the approved design (deliberate
- * breathing room at 0.82) is never exceeded — only relaxed downward when the
- * box is too small for it.
- */
 function computeFitScale(
   hostW: number,
   hostH: number,
@@ -99,17 +57,6 @@ function computeFitScale(
   return Math.min(FIT_SCALE, needed);
 }
 
-/**
- * Clamps one axis of translation so the scaled content can never be panned
- * entirely off the host box, and stops short of the box's edges by
- * `padStart`/`padEnd` so a chip at the limit of a pan keeps its breathing
- * room. When the content is smaller than that padded box it is locked to the
- * padded box's centre rather than allowed to drift.
- *
- * All positions are measured from the host box's centre, so the padded box
- * runs from `-hostSize / 2 + padStart` to `hostSize / 2 - padEnd`, and its
- * own centre sits at `(padStart - padEnd) / 2` whenever the two differ.
- */
 function clampAxis(
   v: number,
   offset: number,
@@ -127,8 +74,6 @@ function clampAxis(
   if (scaledSize <= avail) {
     return center - offset * scale;
   }
-  // Content overflows the padded box, so it may be panned only until the
-  // trailing edge reaches the padded box's matching edge.
   const min = hostSize / 2 - padEnd - half - offset * scale;
   const max = half - hostSize / 2 + padStart - offset * scale;
   return Math.min(max, Math.max(min, v));
@@ -143,8 +88,6 @@ export function initPanZoom(): void {
   let fitScale = FIT_SCALE;
   let tx = 0;
   let ty = 0;
-  // Once the user has actively zoomed or panned, a resize should keep
-  // reclamping their view instead of silently snapping it back to fit.
   let userAdjusted = false;
   let content: ContentBox | null = null;
 
@@ -159,7 +102,6 @@ export function initPanZoom(): void {
 
   const clamp = (v: number) => Math.max(MIN_SCALE, Math.min(MAX_SCALE, v));
 
-  /** Intrinsic (unscaled) bounding box of the node chips, in host-relative terms. */
   const measureContent = (): ContentBox | null => {
     const nodeEls = inner.querySelectorAll<HTMLElement>("[data-node]");
     if (nodeEls.length === 0) return null;
@@ -217,12 +159,6 @@ export function initPanZoom(): void {
     );
   };
 
-  /**
-   * Re-measures content and the host box, refreshes `fitScale`, and — unless
-   * the user has already taken over pan/zoom — re-snaps the view to it. In
-   * every case the current translation is reclamped against the (possibly
-   * new) box before applying, so a resize can never leave content stranded.
-   */
   const recomputeFit = (resnap: boolean) => {
     content = measureContent();
     const hostRect = host.getBoundingClientRect();
@@ -257,7 +193,6 @@ export function initPanZoom(): void {
   };
 
   host.addEventListener("pointerdown", (event: PointerEvent) => {
-    // Never capture the zoom buttons.
     if ((event.target as Element).closest("[data-zoom]")) return;
 
     points.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -303,14 +238,11 @@ export function initPanZoom(): void {
       panBase = null;
       pinchBase = null;
     } else if (points.size === 1) {
-      // A pinch just dropped to one finger — rebase panning from wherever
-      // that finger currently is so the map doesn't jump on the transition.
       const [remaining] = [...points.values()];
       panBase = { x: remaining.x, y: remaining.y, tx, ty };
       pinchBase = null;
     }
 
-    // Flag a drag so the click handler ignores the click that follows it.
     inner.dataset.dragged = moved > DRAG_THRESHOLD_PX ? "1" : "";
     window.setTimeout(() => {
       inner.dataset.dragged = "";
