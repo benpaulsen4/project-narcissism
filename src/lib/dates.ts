@@ -13,7 +13,7 @@ export const STATUS_WORDS = [
 ] as const;
 type StatusWord = (typeof STATUS_WORDS)[number];
 
-export function brisbaneParts(now: Date): { hour: number; weekday: boolean } {
+function brisbaneParts(now: Date): { hour: number; weekday: boolean } {
   const fmt = new Intl.DateTimeFormat("en-AU", {
     timeZone: BRISBANE,
     hour: "2-digit",

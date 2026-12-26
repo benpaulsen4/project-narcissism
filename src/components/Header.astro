@@ -6,12 +6,10 @@ interface Props {
   links: SiteNode["links"];
 }
 
-const links = Astro.props.links
-  .map(({ label, href }) => ({
-    href,
-    label: href.startsWith("mailto:") ? "Email" : label,
-  }))
-  .sort((a, b) => a.label.localeCompare(b.label));
+const links = Astro.props.links.map(({ label, href }) => ({
+  href,
+  label: href.startsWith("mailto:") ? "Email" : label,
+}));
 ---
 
 <header

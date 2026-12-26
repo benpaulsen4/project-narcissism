@@ -41,7 +41,7 @@ const box = mobile
   data-kind={node.kind}
   data-active={active ? "" : null}
   aria-current={active ? "page" : undefined}
-  class="group bg-chip data-dimmed:bg-depth-2 data-active:border-accent not-data-active:data-[kind=core]:border-accent/50 absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-line no-underline transition-[transform,border-color,background-color] duration-300 hover:scale-105"
+  class="group bg-chip data-dimmed:bg-depth-2 data-active:border-accent not-data-active:data-dimmed:border-line/40 not-data-active:not-data-dimmed:data-[kind=core]:border-accent/50 absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-line no-underline transition-[transform,border-color,background-color] duration-300 hover:scale-105"
   class:list={[box.root]}
   style={`left:${pos.x * 100}%;top:${pos.y * 100}%`}
 >

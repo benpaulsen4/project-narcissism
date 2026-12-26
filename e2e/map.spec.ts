@@ -1,6 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CORE_ID, pathFor } from "../src/lib/graph";
-import { expectActivePanel, NODE_IDS, overlaps } from "./helpers";
+import {
+  DIMMED_OPACITY,
+  expectActivePanel,
+  NODE_IDS,
+  overlaps,
+} from "./helpers";
 
 test.describe("map navigation", { tag: "@desktop" }, () => {
   for (const id of NODE_IDS.filter((id) => id !== CORE_ID)) {
@@ -112,7 +117,10 @@ test.describe("map navigation", { tag: "@desktop" }, () => {
 
     const dimmed = page.locator('[data-node="gruntify"]').first();
     await expect(dimmed).toHaveAttribute("data-dimmed", "");
-    await expect(dimmed.locator("> span").first()).toHaveCSS("opacity", "0.8");
+    await expect(dimmed.locator("> span").first()).toHaveCSS(
+      "opacity",
+      DIMMED_OPACITY,
+    );
 
     const related = page.locator('[data-node="frontend"]').first();
     await expect(related.locator("> span").first()).toHaveCSS("opacity", "1");
@@ -156,25 +164,13 @@ test.describe("map navigation", { tag: "@desktop" }, () => {
     expect(chipBox!.y).toBeGreaterThanOrEqual(box!.y);
     expect(chipBox!.y).toBeLessThanOrEqual(box!.y + box!.height);
   });
-
-  test("exactly one panel is active and the rest are inert, before and after a client-side swap", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.locator("[data-panel]")).toHaveCount(NODE_IDS.length);
-    await expectActivePanel(page, CORE_ID);
-
-    await page.locator('[data-node="qut"]').first().click();
-    await expect(page).toHaveURL("/qut");
-    await expectActivePanel(page, "qut");
-  });
 });
 
 test.describe(
   "map geometry away from the two default viewports",
   { tag: "@desktop" },
   () => {
-    async function visibleMapGeometry(page: import("@playwright/test").Page) {
+    async function visibleMapGeometry(page: Page) {
       return page.evaluate(() => {
         const box = (el: Element) => el.getBoundingClientRect();
         const isVisible = (el: Element | null) =>

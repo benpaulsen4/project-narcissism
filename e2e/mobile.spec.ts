@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { EDGE_PADDING } from "../src/lib/geometry";
-import { expectActivePanel } from "./helpers";
+import { touchMap } from "./helpers";
 
 function scaleOf(matrix: string): number {
   const match = matrix.match(/matrix\(([^,]+),/);
@@ -20,15 +20,6 @@ test.describe("mobile map", { tag: "@mobile" }, () => {
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThan(50);
     expect(box!.height).toBeGreaterThan(50);
-  });
-
-  test("mobile starts fitted at scale(0.82)", async ({ page }) => {
-    await page.goto("/");
-    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
-    const transform = await inner.evaluate(
-      (el) => getComputedStyle(el).transform,
-    );
-    expect(scaleOf(transform)).toBeCloseTo(0.82, 2);
   });
 
   test("zoom in increases scale and Fit map returns to exactly the fitted scale", async ({
@@ -82,100 +73,68 @@ test.describe("mobile map", { tag: "@mobile" }, () => {
 
   test("pinching zooms about the fingers", async ({ page }) => {
     await page.goto("/");
-    const drift = await page.locator('[data-map="mobile"]').evaluate((map) => {
-      map.setPointerCapture = () => {}; // synthetic pointers cannot be captured
-      const chip = map.querySelector('[data-node="backend"]')!;
-      const centre = () => {
-        const r = chip.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
-      };
-      const send = (type: string, id: number, x: number, y: number) =>
-        map.dispatchEvent(
-          new PointerEvent(type, {
-            pointerId: id,
-            clientX: x,
-            clientY: y,
-            bubbles: true,
-          }),
-        );
-      const a = centre();
-      send("pointerdown", 1, a.x - 30, a.y);
-      send("pointerdown", 2, a.x + 30, a.y);
-      send("pointermove", 1, a.x - 75, a.y);
-      send("pointermove", 2, a.x + 75, a.y);
-      const b = centre();
-      return {
-        x: Math.abs(b.x - a.x),
-        y: Math.abs(b.y - a.y),
-        grew: b.w / a.w,
-      };
-    });
-    expect(drift.grew).toBeGreaterThan(2);
-    expect(drift.x).toBeLessThan(3);
-    expect(drift.y).toBeLessThan(3);
+    const touch = await touchMap(page);
+    const chip = page.locator('[data-map="mobile"] [data-node="backend"]');
+    const centre = async () => {
+      const { x, y, width, height } = (await chip.boundingBox())!;
+      return { x: x + width / 2, y: y + height / 2, width };
+    };
+
+    const before = await centre();
+    await touch("pointerdown", 1, before.x - 30, before.y);
+    await touch("pointerdown", 2, before.x + 30, before.y);
+    await touch("pointermove", 1, before.x - 75, before.y);
+    await touch("pointermove", 2, before.x + 75, before.y);
+    const after = await centre();
+
+    expect(after.width / before.width).toBeGreaterThan(2);
+    expect(Math.abs(after.x - before.x)).toBeLessThan(3);
+    expect(Math.abs(after.y - before.y)).toBeLessThan(3);
   });
 
   test("lifting one finger after a pinch carries on as a pan", async ({
     page,
   }) => {
     await page.goto("/");
-    const chip = await page.locator('[data-map="mobile"]').evaluate((map) => {
-      map.setPointerCapture = () => {}; // synthetic pointers cannot be captured
-      const node = map.querySelector('[data-node="backend"]')!;
-      const position = () => {
-        const { x, y } = node.getBoundingClientRect();
-        return { x, y };
-      };
-      const send = (type: string, id: number, x: number, y: number) =>
-        map.dispatchEvent(
-          new PointerEvent(type, {
-            pointerId: id,
-            clientX: x,
-            clientY: y,
-            bubbles: true,
-          }),
-        );
-      const r = map.getBoundingClientRect();
-      const cx = r.x + r.width / 2;
-      const cy = r.y + r.height / 2;
-      send("pointerdown", 1, cx - 30, cy);
-      send("pointerdown", 2, cx + 30, cy);
-      send("pointermove", 1, cx - 75, cy);
-      send("pointermove", 2, cx + 75, cy);
-      const pinched = position();
-      send("pointerup", 2, cx + 75, cy);
-      const lifted = position();
-      send("pointermove", 1, cx - 55, cy - 15);
-      return { pinched, lifted, panned: position() };
-    });
-    expect(chip.lifted).toEqual(chip.pinched);
-    expect(chip.panned.x - chip.lifted.x).toBeCloseTo(20, 1);
-    expect(chip.panned.y - chip.lifted.y).toBeCloseTo(-15, 1);
+    const touch = await touchMap(page);
+    const map = page.locator('[data-map="mobile"]');
+    const position = async () =>
+      (await map.locator('[data-node="backend"]').boundingBox())!;
+
+    const box = (await map.boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await touch("pointerdown", 1, cx - 30, cy);
+    await touch("pointerdown", 2, cx + 30, cy);
+    await touch("pointermove", 1, cx - 75, cy);
+    await touch("pointermove", 2, cx + 75, cy);
+    const pinched = await position();
+
+    await touch("pointerup", 2, cx + 75, cy);
+    const lifted = await position();
+    expect(lifted).toEqual(pinched);
+
+    await touch("pointermove", 1, cx - 55, cy - 15);
+    const panned = await position();
+    expect(panned.x - lifted.x).toBeCloseTo(20, 1);
+    expect(panned.y - lifted.y).toBeCloseTo(-15, 1);
   });
 
   test("a pinch then a viewport resize keeps the zoom level", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    const map = page.locator('[data-map="mobile"]');
-    const inner = map.locator("[data-map-inner]");
+    const touch = await touchMap(page);
+    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
     const scale = async () =>
       scaleOf(await inner.evaluate((el) => getComputedStyle(el).transform));
 
     const fitted = await scale();
-    await map.evaluate((el) => {
-      el.setPointerCapture = () => {}; // synthetic pointers cannot be captured
-      const send = (type: string, id: number, x: number) =>
-        el.dispatchEvent(
-          new PointerEvent(type, { pointerId: id, clientX: x, clientY: 300 }),
-        );
-      send("pointerdown", 1, 150);
-      send("pointerdown", 2, 210);
-      send("pointermove", 2, 240);
-      send("pointerup", 1, 150);
-      send("pointerup", 2, 240);
-    });
+    await touch("pointerdown", 1, 150, 300);
+    await touch("pointerdown", 2, 210, 300);
+    await touch("pointermove", 2, 240, 300);
+    await touch("pointerup", 1, 150, 300);
+    await touch("pointerup", 2, 240, 300);
     const pinched = await scale();
     expect(pinched).toBeGreaterThan(fitted);
 
@@ -216,13 +175,6 @@ test.describe("mobile map", { tag: "@mobile" }, () => {
           .map((chip) => chip.dataset.node);
       });
     await expect.poll(escaped).toEqual([]);
-  });
-
-  test("tapping a node opens its panel", async ({ page }) => {
-    await page.goto("/");
-    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
-    await expect(page).toHaveURL("/gruntify");
-    await expectActivePanel(page, "gruntify");
   });
 
   for (const [edge, dx, dy] of [

@@ -38,7 +38,7 @@ const graph: Record<string, unknown>[] = [
       addressCountry: "AU",
     },
     knowsAbout: capabilities.map((c) => c.label),
-    sameAs: hrefs.filter((href) => !isEmail(href)).sort(),
+    sameAs: hrefs.filter((href) => !isEmail(href)),
     ...(job ? { worksFor: { "@type": "Organization", name: job.label } } : {}),
     ...(education
       ? {
@@ -55,7 +55,6 @@ const graph: Record<string, unknown>[] = [
     name: project.label,
     url: urlFor(project.id),
     description: project.seo.description,
-    applicationCategory: "WebApplication",
     author: { "@id": personId },
   })),
 ];

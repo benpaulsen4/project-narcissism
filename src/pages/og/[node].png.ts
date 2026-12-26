@@ -74,7 +74,6 @@ export const GET: APIRoute = async ({ props }) => {
     {
       width: WIDTH,
       height: HEIGHT,
-      embedFont: true,
       fonts: [
         { name: "IBM Plex Sans", data: fontData, weight: 600, style: "normal" },
       ],

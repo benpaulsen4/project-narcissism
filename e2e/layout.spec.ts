@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { STATUS_WORDS } from "../src/lib/dates";
 import { overlaps, type Box } from "./helpers";
 
 test.describe("map spacing", { tag: "@desktop" }, () => {
-  async function furnitureCollisions(page: import("@playwright/test").Page) {
+  async function furnitureCollisions(page: Page) {
     const { chips, overlays } = await page.evaluate(() => {
       const map = document.querySelector('[data-map="desktop"]')!;
       const inner = map.querySelector("[data-map-inner]")!;

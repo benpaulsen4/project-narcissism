@@ -51,7 +51,7 @@ describe.each([
   });
   it("dimmed chip text stays legible", () => {
     const text = blend(hex("muted"), hex("depth-2"), dimmed);
-    expect(ratio(text, hex("depth-2"))).toBeGreaterThanOrEqual(3.8);
+    expect(ratio(text, hex("depth-2"))).toBeGreaterThan(4.5);
   });
   it("links and buttons are readable", () => {
     expect(contrast("accent", "panel")).toBeGreaterThan(4.5);

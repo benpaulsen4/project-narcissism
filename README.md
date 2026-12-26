@@ -1,67 +1,52 @@
 # Project Narcissism
 
-The personal portfolio site of Ben Paulsen — [benpaulsen.tech](https://benpaulsen.tech).
+This is my personal site, [benpaulsen.tech](https://benpaulsen.tech). It's a map of my
+skills, projects, job and degree, with lines between the ones that are related. Clicking
+a node opens its details, and every node has its own URL that works without JavaScript.
 
-The site is a single-screen system map: nodes representing capabilities, projects,
-work and education, wired together by edges derived from the content itself. Selecting a
-node swaps the detail panel and updates the URL without a page load.
+It's a static [Astro](https://astro.build) site styled with Tailwind, and it's hosted on Vercel.
 
-## Stack
+## Running it
 
-- **Astro 7** — fully static output, no UI framework
-- **Tailwind 4** — light and dark theme tokens in `src/styles/global.css`
-- **TypeScript 6** — pinned; `@astrojs/check` does not yet accept TS 7
-- **pnpm 11** — pinned via `packageManager`
-- Hosted on **Vercel** behind a **Cloudflare** proxy
-
-## Getting started
-
-Requires Node 24 and pnpm 11.
+You need Node 24 and pnpm 11.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-## Commands
+`pnpm build` writes the site to `dist/`, and `pnpm preview` serves that build.
 
-| Command        | What it does                     |
-| -------------- | -------------------------------- |
-| `pnpm dev`     | Dev server on :4321              |
-| `pnpm build`   | Static build to `dist/`          |
-| `pnpm preview` | Serve the build locally          |
-| `pnpm check`   | Astro + TypeScript type checking |
-| `pnpm lint`    | ESLint                           |
-| `pnpm test`    | Vitest unit tests                |
-| `pnpm e2e`     | Playwright smoke tests           |
+## Adding a node
 
-## Editing content
+Each node is a markdown file in `src/content/nodes/`, and the filename becomes its URL. The
+easiest start is to copy a node of the same kind and change it. The fields are defined in
+`src/content.config.ts`.
 
-Every node is one markdown file in `src/content/nodes/`. Frontmatter carries structure;
-the body is the panel prose. Adding a project means adding one file, then choosing where
-it sits: set `pos` and `posMobile` and run `pnpm e2e`, which fails if chips overlap.
+- `wiredTo` lists the nodes it connects to. A connection only needs listing on one side.
+- `pos` places it on the map, from 0 to 1 in each direction. `posMobile` overrides that on
+  the small-screen map.
 
-Positions are normalised 0–1. `pos` is the desktop layout; `posMobile` overrides it on
-the narrow map, where chips take proportionally more width.
+Run `pnpm e2e` afterwards. It fails if any chips overlap or run off the map.
 
-## Implementation notes
+## Testing
 
-Two decisions in the code are not obvious from reading it in isolation:
+```bash
+pnpm check   # types
+pnpm lint
+pnpm test    # unit tests
+pnpm e2e     # browser tests, against a fresh build
+```
 
-- **`compressHTML: true` in `astro.config.mjs` must stay `true`.** Astro's `'jsx'`
-  compression mode collapses whitespace, which destroys the `·`-separated spacing in the
-  inline labels used across the map and panels. Don't switch compression modes to
-  chase a smaller build without re-checking that spacing.
-- **`data-dragged` on the pan/zoom container (`src/scripts/panzoom.ts`,
-  read by `src/scripts/map.ts`) distinguishes a pan from a tap.** Touch pan/zoom and node
-  selection share the same pointer events on mobile; without this flag, a drag that ends
-  over a node chip would also fire that chip's navigation.
+CI runs all of these on pull requests, along with a Prettier check.
 
-## Deployment
+## Configuration
 
-Vercel builds `dist/` from `master`. Redirects for the retired routes live in
-`vercel.json`. The project requires `ENABLE_EXPERIMENTAL_COREPACK=1` set as an
-environment variable so builds use pnpm 11 rather than falling back to pnpm 10.
+`PUBLIC_CF_BEACON_TOKEN` turns on Cloudflare Web Analytics. It's optional, and the site
+builds without it.
 
-`PUBLIC_CF_BEACON_TOKEN` is optional, enables Cloudflare Web Analytics, and is set only for
-Production in Vercel.
+On Vercel, `ENABLE_EXPERIMENTAL_COREPACK=1` makes builds use the pnpm version pinned in
+`package.json`.
+
+Leave `compressHTML` set to `true` in `astro.config.mjs`. Astro's default strips some of the
+spaces between inline elements.
