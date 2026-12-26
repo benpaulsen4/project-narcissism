@@ -40,6 +40,7 @@ const box = mobile
   data-node={node.id}
   data-kind={node.kind}
   data-active={active ? "" : null}
+  aria-current={active ? "page" : undefined}
   class="group bg-chip/96 data-active:border-accent data-[kind=core]:border-accent/50 data-[kind=core]:bg-chip absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-white/13 no-underline transition-[transform,border-color,opacity] duration-300 hover:scale-105"
   class:list={[box.root]}
   style={`left:${pos.x * 100}%;top:${pos.y * 100}%`}

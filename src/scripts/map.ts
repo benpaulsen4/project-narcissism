@@ -1,4 +1,5 @@
 import { CORE_ID, pathFor } from "../lib/graph";
+import { createTracer } from "./trace";
 
 const PANEL_SELECTOR = "[data-panel]";
 const NODE_SELECTOR = "[data-node]";
@@ -6,6 +7,7 @@ const EDGE_SELECTOR = "[data-edge]";
 const SHEET_SELECTOR = "[data-sheet]";
 const SURFACE_SELECTOR = "[data-sheet-surface]";
 const CLOSE_SELECTOR = "[data-sheet-close]";
+const ANNOUNCE_SELECTOR = "[data-announce]";
 
 interface View {
   id: string;
@@ -41,35 +43,13 @@ export function initMap(): void {
 
   const sheet = document.querySelector<HTMLElement>(SHEET_SELECTOR);
   const closer = document.querySelector<HTMLElement>(CLOSE_SELECTOR);
+  const announcer = document.querySelector<HTMLElement>(ANNOUNCE_SELECTOR);
   const narrow = narrowQuery();
-
-  const edgePairs = new Map(
-    edges.map((edge) => [edge, (edge.dataset.edge ?? "").split(" ")]),
-  );
 
   let current = viewFor(window.location);
   let opener: HTMLElement | null = null;
 
-  const trace = (id: string | null) => {
-    for (const edge of edges) {
-      const pair = edgePairs.get(edge) ?? [];
-      const on = id === null || pair.includes(id);
-      edge.toggleAttribute("data-traced", id !== null && on);
-      edge.toggleAttribute("data-dimmed", !on);
-    }
-
-    for (const node of nodes) {
-      const nodeId = node.dataset.node ?? "";
-      const related =
-        id === null ||
-        nodeId === id ||
-        edges.some((edge) => {
-          const pair = edgePairs.get(edge) ?? [];
-          return pair.includes(id) && pair.includes(nodeId);
-        });
-      node.toggleAttribute("data-dimmed", !related);
-    }
-  };
+  const trace = createTracer(nodes, edges);
 
   const select = (view: View, { push }: { push: boolean }) => {
     current = view;
@@ -78,22 +58,37 @@ export function initMap(): void {
       const on = panel.dataset.panel === view.id;
       panel.toggleAttribute("data-active", on);
       panel.toggleAttribute("inert", !on);
-      if (on) panel.scrollTop = 0;
+      if (on) {
+        panel.scrollTop = 0;
+        document.title = panel.dataset.title!;
+      }
     }
 
     for (const node of nodes) {
-      node.toggleAttribute("data-active", node.dataset.node === view.id);
+      const on = node.dataset.node === view.id;
+      node.toggleAttribute("data-active", on);
+      if (on) node.setAttribute("aria-current", "page");
+      else node.removeAttribute("aria-current");
     }
 
     sheet?.toggleAttribute("data-open", view.open);
 
-    if (push) history.pushState(view, "", urlFor(view, narrow.matches));
+    const url = urlFor(view, narrow.matches);
+    if (push && url !== location.pathname + location.hash) {
+      history.pushState(view, "", url);
+    }
     trace(view.id === CORE_ID ? null : view.id);
+  };
+
+  // On narrow screens focus moves into the sheet instead.
+  const announce = () => {
+    if (announcer && !narrow.matches) announcer.textContent = document.title;
   };
 
   const open = (id: string, from: HTMLElement | null) => {
     opener = from;
     select({ id, open: true }, { push: true });
+    announce();
     if (narrow.matches) {
       // Wait a frame: the sheet is still visibility: hidden here.
       requestAnimationFrame(() => closer?.focus({ preventScroll: true }));
@@ -182,7 +177,10 @@ export function initMap(): void {
     close();
   };
 
-  const onPop = () => select(viewFor(window.location), { push: false });
+  const onPop = () => {
+    select(viewFor(window.location), { push: false });
+    announce();
+  };
 
   // No aria-modal: focus is not trapped in the sheet.
   const syncRole = () => {

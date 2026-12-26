@@ -17,9 +17,6 @@ const nodes = defineCollection({
       wiredTo: z.array(z.string()).default([]),
       tags: z.array(z.string()).optional(),
       stack: z.string().optional(),
-      stats: z
-        .array(z.object({ value: z.string(), label: z.string() }))
-        .optional(),
       highlights: z
         .array(z.object({ label: z.string(), body: z.string() }))
         .optional(),

@@ -6,11 +6,6 @@ meta: CORE
 eyebrow: SOFTWARE DEVELOPER · BRISBANE, AU
 pos: { x: 0.5, y: 0.45 }
 wiredTo: [frontend, backend, platform, product, qut]
-stats:
-  - { value: "%CAREER_YEARS% yrs", label: SHIPPING SOFTWARE }
-  - { value: "2", label: "DEGREES, DISTINCTION" }
-  - { value: "4", label: PROJECTS ON THIS MAP }
-  - { value: "3", label: COMPANIES SO FAR }
 links:
   - { label: email me, href: "mailto:ben.paulsen4@gmail.com", accent: true }
   - {

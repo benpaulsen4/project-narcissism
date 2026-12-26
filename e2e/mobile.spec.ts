@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { EDGE_PADDING } from "../src/lib/geometry";
 
 function scaleOf(matrix: string): number {
   const match = matrix.match(/matrix\(([^,]+),/);
@@ -96,6 +97,79 @@ test.describe("mobile map", () => {
     );
   });
 
+  test("pinching zooms about the fingers", async ({ page }) => {
+    await page.goto("/");
+    const drift = await page.locator('[data-map="mobile"]').evaluate((map) => {
+      map.setPointerCapture = () => {}; // synthetic pointers cannot be captured
+      const chip = map.querySelector('[data-node="backend"]')!;
+      const centre = () => {
+        const r = chip.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
+      };
+      const send = (type: string, id: number, x: number, y: number) =>
+        map.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: id,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+          }),
+        );
+      const a = centre();
+      send("pointerdown", 1, a.x - 30, a.y);
+      send("pointerdown", 2, a.x + 30, a.y);
+      send("pointermove", 1, a.x - 75, a.y);
+      send("pointermove", 2, a.x + 75, a.y);
+      const b = centre();
+      return {
+        x: Math.abs(b.x - a.x),
+        y: Math.abs(b.y - a.y),
+        grew: b.w / a.w,
+      };
+    });
+    expect(drift.grew).toBeGreaterThan(2);
+    expect(drift.x).toBeLessThan(3);
+    expect(drift.y).toBeLessThan(3);
+  });
+
+  test("lifting one finger after a pinch carries on as a pan", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const chip = await page.locator('[data-map="mobile"]').evaluate((map) => {
+      map.setPointerCapture = () => {}; // synthetic pointers cannot be captured
+      const node = map.querySelector('[data-node="backend"]')!;
+      const position = () => {
+        const { x, y } = node.getBoundingClientRect();
+        return { x, y };
+      };
+      const send = (type: string, id: number, x: number, y: number) =>
+        map.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: id,
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+          }),
+        );
+      const r = map.getBoundingClientRect();
+      const cx = r.x + r.width / 2;
+      const cy = r.y + r.height / 2;
+      send("pointerdown", 1, cx - 30, cy);
+      send("pointerdown", 2, cx + 30, cy);
+      send("pointermove", 1, cx - 75, cy);
+      send("pointermove", 2, cx + 75, cy);
+      const pinched = position();
+      send("pointerup", 2, cx + 75, cy);
+      const lifted = position();
+      send("pointermove", 1, cx - 55, cy - 15);
+      return { pinched, lifted, panned: position() };
+    });
+    expect(chip.lifted).toEqual(chip.pinched);
+    expect(chip.panned.x - chip.lifted.x).toBeCloseTo(20, 1);
+    expect(chip.panned.y - chip.lifted.y).toBeCloseTo(-15, 1);
+  });
+
   test("tapping a node opens its panel", async ({ page }) => {
     await page.goto("/");
     await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
@@ -105,8 +179,6 @@ test.describe("mobile map", () => {
       "",
     );
   });
-
-  const EDGE_PADDING = { top: 24, right: 16, bottom: 44, left: 16 };
 
   for (const [edge, dx, dy] of [
     ["left", 900, 0],
@@ -127,7 +199,7 @@ test.describe("mobile map", () => {
 
       await page.mouse.move(cx, cy);
       await page.mouse.down();
-      await page.mouse.move(cx + dx, cy + dy);
+      await page.mouse.move(cx + dx, cy + dy, { steps: 10 });
       await page.mouse.up();
 
       const inset = await page.evaluate(() => {

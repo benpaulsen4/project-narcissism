@@ -66,6 +66,46 @@ test.describe("map navigation", () => {
     );
   });
 
+  test("selecting a node updates the title, aria-current and history once", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const chip = page.locator('[data-map="desktop"] [data-node="qut"]');
+    const start = await page.evaluate(() => history.length);
+    await chip.click();
+    await chip.click();
+    await expect(page).toHaveTitle(/^QUT/);
+    await expect(chip).toHaveAttribute("aria-current", "page");
+    expect(await page.evaluate(() => history.length)).toBe(start + 1);
+    await page.goBack();
+    await expect(page).toHaveTitle(/^Ben Paulsen/);
+    await expect(chip).not.toHaveAttribute("aria-current");
+  });
+
+  test("selections are announced, but the initial load is not", async ({
+    page,
+  }) => {
+    await page.goto("/gruntify");
+    const announcer = page.locator("[data-announce]");
+    await expect(page.locator("html")).toHaveAttribute("data-js", "");
+    await expect(announcer).toHaveText("");
+
+    await page.locator('[data-map="desktop"] [data-node="qut"]').click();
+    await expect(announcer).toHaveText(/^QUT/);
+    await page.goBack();
+    await expect(announcer).toHaveText(/^Gruntify/);
+    await page.goForward();
+    await expect(announcer).toHaveText(/^QUT/);
+  });
+
+  test("ctrl-click leaves the current page alone", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .locator('[data-map="desktop"] [data-node="qut"]')
+      .click({ modifiers: ["ControlOrMeta"] });
+    await expect(page).toHaveURL("/");
+  });
+
   test("hovering a node traces its edges with real geometry and visibly dims the rest", async ({
     page,
   }) => {
@@ -430,33 +470,18 @@ test.describe("map geometry away from the two default viewports", () => {
       expect(after).not.toBe(before);
     });
 
-    test("dragging the map pans it and the tap-vs-pan guard blocks the trailing click", async ({
-      page,
-    }) => {
-      for (let i = 0; i < 3; i += 1) {
-        await page.locator('[data-zoom="in"]').click();
-      }
-
-      const inner = page.locator('[data-map="mobile"] [data-map-inner]');
-      const before = await inner.evaluate(
-        (el) => getComputedStyle(el).transform,
-      );
-
-      const hostBox = (await page
-        .locator('[data-map="mobile"]')
-        .boundingBox())!;
-      const cx = hostBox.x + hostBox.width / 2;
-      const cy = hostBox.y + hostBox.height / 2;
-
-      await page.mouse.move(cx, cy);
+    test("a mouse can drag the map starting on a node", async ({ page }) => {
+      await page.locator('[data-zoom="in"]').click();
+      await page.locator('[data-zoom="in"]').click();
+      await page.locator('[data-zoom="in"]').click();
+      const chip = page.locator('[data-map="mobile"] [data-node="platform"]');
+      const from = (await chip.boundingBox())!;
+      await page.mouse.move(from.x + 10, from.y + 10);
       await page.mouse.down();
-      await page.mouse.move(cx - 300, cy + 150, { steps: 10 });
+      await page.mouse.move(from.x + 10, from.y - 50, { steps: 10 });
       await page.mouse.up();
-
-      const after = await inner.evaluate(
-        (el) => getComputedStyle(el).transform,
-      );
-      expect(after, "pan moved the map transform").not.toBe(before);
+      const to = (await chip.boundingBox())!;
+      expect(from.y - to.y).toBeGreaterThan(50);
       await expect(page).toHaveURL("/");
     });
 
