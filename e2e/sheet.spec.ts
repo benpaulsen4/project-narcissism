@@ -2,11 +2,7 @@ import { expect, test } from "@playwright/test";
 import { CORE_ID } from "../src/lib/graph";
 import { expectActivePanel } from "./helpers";
 
-test.describe("mobile reading sheet", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile");
-  });
-
+test.describe("mobile reading sheet", { tag: "@mobile" }, () => {
   test("the home route renders the sheet closed", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-sheet]")).toHaveCount(1);
@@ -184,37 +180,39 @@ test.describe("mobile reading sheet", () => {
   });
 });
 
-test.describe("desktop panel is untouched by the sheet", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
-  });
+test.describe(
+  "desktop panel is untouched by the sheet",
+  { tag: "@desktop" },
+  () => {
+    test("the panel is visible and the close control is not", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await expect(page.locator('[data-panel="ben"]')).toBeVisible();
+      await expect(page.locator("[data-sheet-close]")).toHaveCount(1);
+      await expect(page.locator("[data-sheet-close]")).toBeHidden();
+    });
 
-  test("the panel is visible and the close control is not", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.locator('[data-panel="ben"]')).toBeVisible();
-    await expect(page.locator("[data-sheet-close]")).toHaveCount(1);
-    await expect(page.locator("[data-sheet-close]")).toBeHidden();
-  });
+    test("the panel sits beside the map rather than over it", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/gruntify");
 
-  test("the panel sits beside the map rather than over it", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/gruntify");
+      const map = (await page.locator('[data-map="desktop"]').boundingBox())!;
+      const surface = (await page
+        .locator("[data-sheet-surface]")
+        .boundingBox())!;
+      expect(surface.x).toBeGreaterThanOrEqual(map.x + map.width - 1);
+      expect(surface.y).toBeLessThan(map.y + 2);
+    });
 
-    const map = (await page.locator('[data-map="desktop"]').boundingBox())!;
-    const surface = (await page.locator("[data-sheet-surface]").boundingBox())!;
-    expect(surface.x).toBeGreaterThanOrEqual(map.x + map.width - 1);
-    expect(surface.y).toBeLessThan(map.y + 2);
-  });
-
-  test("clicking the core node stays on / without a fragment", async ({
-    page,
-  }) => {
-    await page.goto("/gruntify");
-    await page.locator('[data-map="desktop"] [data-node="ben"]').click();
-    await expect(page).toHaveURL("/");
-  });
-});
+    test("clicking the core node stays on / without a fragment", async ({
+      page,
+    }) => {
+      await page.goto("/gruntify");
+      await page.locator('[data-map="desktop"] [data-node="ben"]').click();
+      await expect(page).toHaveURL("/");
+    });
+  },
+);

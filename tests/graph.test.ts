@@ -2,101 +2,46 @@ import { describe, expect, it } from "vitest";
 import {
   assertGraphIntegrity,
   buildEdges,
+  CORE_ID,
   edgeKey,
   neighbourIds,
   pathFor,
   wiredToLabel,
   type GraphNode,
+  type NodeKind,
 } from "../src/lib/graph";
 
-const nodes: GraphNode[] = [
-  {
-    id: "ben",
-    label: "ben.paulsen",
-    kind: "core",
-    order: 0,
-    wiredTo: ["frontend", "backend", "platform", "product", "qut"],
-  },
-  {
-    id: "frontend",
-    label: "frontend",
-    kind: "capability",
-    order: 1,
-    wiredTo: [],
-  },
-  {
-    id: "backend",
-    label: "backend",
-    kind: "capability",
-    order: 2,
-    wiredTo: [],
-  },
-  {
-    id: "platform",
-    label: "platform",
-    kind: "capability",
-    order: 3,
-    wiredTo: [],
-  },
-  {
-    id: "product",
-    label: "product",
-    kind: "capability",
-    order: 4,
-    wiredTo: [],
-  },
-  {
-    id: "deckos",
-    label: "DeckOS",
-    kind: "project",
-    order: 1,
-    wiredTo: ["frontend", "backend", "platform"],
-  },
-  {
-    id: "watchthis",
-    label: "WatchThis",
-    kind: "project",
-    order: 2,
-    wiredTo: ["frontend", "backend"],
-  },
-  {
-    id: "api-workshop",
-    label: "API Workshop",
-    kind: "project",
-    order: 3,
-    wiredTo: ["frontend", "platform"],
-  },
-  {
-    id: "imperfections",
-    label: "Imperfections",
-    kind: "project",
-    order: 4,
-    wiredTo: ["frontend"],
-  },
-  {
-    id: "gruntify",
-    label: "Gruntify",
-    kind: "job",
-    order: 1,
-    wiredTo: ["frontend", "backend", "platform", "product"],
-  },
-  { id: "qut", label: "QUT", kind: "education", order: 1, wiredTo: [] },
+const node = (
+  id: string,
+  kind: NodeKind,
+  order: number,
+  wiredTo: string[] = [],
+): GraphNode => ({ id, label: id, kind, order, wiredTo });
+
+// Declared out of display order, so the labels have to sort.
+const nodes = [
+  node("thing", "project", 1, ["work", "skill-a"]),
+  node("core", "core", 0, ["skill-b", "skill-a"]),
+  node("skill-a", "capability", 1),
+  node("skill-b", "capability", 2),
+  node("work", "job", 1, ["skill-a"]),
 ];
 
 describe("buildEdges", () => {
-  it("produces seventeen edges", () => {
-    expect(buildEdges(nodes)).toHaveLength(17);
-  });
-
-  it("produces no duplicate edges regardless of direction", () => {
-    const keys = buildEdges(nodes).map(edgeKey);
-    expect(new Set(keys).size).toBe(keys.length);
+  it("makes one edge per wire", () => {
+    expect(buildEdges(nodes).map(edgeKey)).toEqual([
+      "thing work",
+      "thing skill-a",
+      "core skill-b",
+      "core skill-a",
+      "work skill-a",
+    ]);
   });
 
   it("deduplicates an edge declared from both ends", () => {
-    const both: GraphNode[] = [
-      { id: "a", label: "A", kind: "core", order: 0, wiredTo: ["b"] },
-      { id: "b", label: "B", kind: "capability", order: 1, wiredTo: ["a"] },
+    const both = [
+      node("core", "core", 0, ["skill-a"]),
+      node("skill-a", "capability", 1, ["core"]),
     ];
     expect(buildEdges(both)).toHaveLength(1);
   });
@@ -104,74 +49,44 @@ describe("buildEdges", () => {
 
 describe("pathFor", () => {
   it("gives the core node the root path", () => {
-    expect(pathFor("ben")).toBe("/");
-    expect(pathFor("qut")).toBe("/qut");
-  });
-});
-
-describe("edgeKey", () => {
-  it("formats as a space-separated pair for the data-edge attribute", () => {
-    expect(edgeKey({ a: "ben", b: "frontend" })).toBe("ben frontend");
+    expect(pathFor(CORE_ID)).toBe("/");
+    expect(pathFor("thing")).toBe("/thing");
   });
 });
 
 describe("neighbourIds", () => {
-  it("finds neighbours declared from the other end", () => {
-    expect(neighbourIds(nodes, "frontend")).toContain("deckos");
-  });
-
-  it("finds neighbours declared from this end", () => {
-    expect(neighbourIds(nodes, "deckos")).toContain("platform");
+  it("finds neighbours declared from either end", () => {
+    expect(neighbourIds(nodes, "work").sort()).toEqual(["skill-a", "thing"]);
   });
 });
 
 describe("wiredToLabel", () => {
-  it("lists a capability's job then its projects, excluding core", () => {
-    expect(wiredToLabel(nodes, "frontend")).toBe(
-      "Gruntify · DeckOS · WatchThis · API Workshop · Imperfections",
-    );
+  it("sorts by kind and leaves out core", () => {
+    expect(wiredToLabel(nodes, "skill-a")).toBe("work · thing");
+    expect(wiredToLabel(nodes, "thing")).toBe("skill-a · work");
   });
 
-  it("lists what is wired to backend", () => {
-    expect(wiredToLabel(nodes, "backend")).toBe(
-      "Gruntify · DeckOS · WatchThis",
-    );
-  });
-
-  it("lists what is wired to platform", () => {
-    expect(wiredToLabel(nodes, "platform")).toBe(
-      "Gruntify · DeckOS · API Workshop",
-    );
-  });
-
-  it("lists what is wired to product", () => {
-    expect(wiredToLabel(nodes, "product")).toBe("Gruntify");
-  });
-
-  it("lists a project's capabilities in order", () => {
-    expect(wiredToLabel(nodes, "deckos")).toBe("frontend · backend · platform");
-  });
-
-  it("lists the job's capabilities", () => {
-    expect(wiredToLabel(nodes, "gruntify")).toBe(
-      "frontend · backend · platform · product",
-    );
+  it("sorts by order within a kind", () => {
+    expect(wiredToLabel(nodes, "core")).toBe("skill-a · skill-b");
   });
 
   it("falls back to core when core is the only neighbour", () => {
-    expect(wiredToLabel(nodes, "qut")).toBe("ben.paulsen");
+    expect(wiredToLabel(nodes, "skill-b")).toBe("core");
   });
 });
 
 describe("assertGraphIntegrity", () => {
-  it("passes for the real graph", () => {
+  it("passes when every wire has another node at the end", () => {
     expect(() => assertGraphIntegrity(nodes)).not.toThrow();
   });
 
-  it("throws naming the offending id and node", () => {
-    const broken: GraphNode[] = [
-      { id: "ben", label: "ben", kind: "core", order: 0, wiredTo: ["ghost"] },
-    ];
-    expect(() => assertGraphIntegrity(broken)).toThrow(/ghost/);
+  it("throws naming the missing id and the node wired to it", () => {
+    const broken = [node("core", "core", 0, ["ghost"])];
+    expect(() => assertGraphIntegrity(broken)).toThrow(/"core".*"ghost"/);
+  });
+
+  it("throws on a node wired to itself", () => {
+    const broken = [node("core", "core", 0, ["core"])];
+    expect(() => assertGraphIntegrity(broken)).toThrow(/wired to itself/);
   });
 });

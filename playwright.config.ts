@@ -10,17 +10,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testMatch: [
-        "map.spec.ts",
-        "layout.spec.ts",
-        "sheet.spec.ts",
-        "no-js.spec.ts",
-      ],
+      grepInvert: /@mobile/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile",
-      testMatch: ["mobile.spec.ts", "sheet.spec.ts", "no-js.spec.ts"],
+      grepInvert: /@desktop/,
       use: { ...devices["iPhone 14 Pro"] },
     },
   ],

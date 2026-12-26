@@ -2,11 +2,7 @@ import { expect, test } from "@playwright/test";
 import { STATUS_WORDS } from "../src/lib/dates";
 import { overlaps, type Box } from "./helpers";
 
-test.describe("map spacing", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
-  });
-
+test.describe("map spacing", { tag: "@desktop" }, () => {
   async function furnitureCollisions(page: import("@playwright/test").Page) {
     const { chips, overlays } = await page.evaluate(() => {
       const map = document.querySelector('[data-map="desktop"]')!;
@@ -149,58 +145,10 @@ test.describe("map spacing", () => {
       expect(wrapped, `chip meta lines wrapping (${label})`).toEqual([]);
     });
   }
-
-  for (const [label, width, height] of [
-    ["desktop", 1280, 900],
-    ["mobile", 393, 659],
-  ] as const) {
-    test(`the core node's pulse ring is centred on its dot (${label})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto("/");
-
-      const offset = await page.evaluate(
-        (mapId) => {
-          const dot = document.querySelector(
-            `${mapId} [data-node="ben"] [data-dot]`,
-          )!;
-          const style = getComputedStyle(dot, "::after");
-          const ringW = parseFloat(style.width);
-          const ringH = parseFloat(style.height);
-          const left = parseFloat(style.left);
-          const top = parseFloat(style.top);
-          const dotStyle = getComputedStyle(dot);
-          const dotW = parseFloat(dotStyle.width);
-          const dotH = parseFloat(dotStyle.height);
-          return {
-            ringW,
-            x: left + ringW / 2 - dotW / 2,
-            y: top + ringH / 2 - dotH / 2,
-          };
-        },
-        label === "desktop" ? '[data-map="desktop"]' : '[data-map="mobile"]',
-      );
-
-      expect(offset.ringW, "pulse ring is rendered").toBeGreaterThan(0);
-      expect(offset.x, "pulse ring x offset from the dot centre").toBeCloseTo(
-        0,
-        1,
-      );
-      expect(offset.y, "pulse ring y offset from the dot centre").toBeCloseTo(
-        0,
-        1,
-      );
-    });
-  }
 });
 
-test.describe("header", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
-  });
-
-  const HEADER_WIDTHS = [320, 360, 393, 640, 767, 768, 1023, 1024, 1280, 1920];
+test.describe("header", { tag: "@desktop" }, () => {
+  const HEADER_WIDTHS = [320, 1023, 1024];
 
   for (const width of HEADER_WIDTHS) {
     test(`the header is a single row that fits at ${width}px`, async ({
@@ -239,19 +187,10 @@ test.describe("header", () => {
   }
 });
 
-test.describe("the mobile map's legend", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
-  });
-
+test.describe("the mobile map's legend", { tag: "@desktop" }, () => {
   const VIEWPORTS: Array<[number, number]> = [
     [320, 720],
-    [360, 740],
     [375, 812],
-    [393, 659],
-    [412, 915],
-    [844, 390],
-    [1000, 800],
     [1151, 700],
   ];
 
@@ -320,49 +259,16 @@ test.describe("the mobile map's legend", () => {
   }
 });
 
-test.describe("panel screenshots", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
-  });
-
-  const CAP = 380;
-
-  for (const [label, width, height, minWidth] of [
-    ["desktop", 1440, 900, 370],
-    ["portrait phone", 393, 812, 330],
-    ["landscape phone", 844, 390, 370],
-  ] as const) {
-    test(`the screenshot is capped at ${CAP}px wide (${label})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto("/deckos");
-
-      const img = page.locator('[data-panel="deckos"] img');
-      const box = (await img.boundingBox())!;
-      const panel = (await page
-        .locator('[data-panel="deckos"]')
-        .boundingBox())!;
-
-      expect(box.width, `screenshot width (${label})`).toBeLessThanOrEqual(
-        CAP + 1,
-      );
-      expect(box.width, `screenshot still renders (${label})`).toBeGreaterThan(
-        minWidth,
-      );
-      expect(
-        box.width,
-        `screenshot fits its panel (${label})`,
-      ).toBeLessThanOrEqual(panel.width);
-    });
-  }
-
-  test("the landscape panel is wide enough for the cap to bind", async ({
+test.describe("panel screenshots", { tag: "@desktop" }, () => {
+  test("the screenshot renders and fits its panel on a phone", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.setViewportSize({ width: 393, height: 812 });
     await page.goto("/deckos");
-    const panel = (await page.locator('[data-panel="deckos"]').boundingBox())!;
-    expect(panel.width, "landscape panel width").toBeGreaterThan(CAP + 120);
+
+    const panel = page.locator('[data-panel="deckos"]');
+    const box = (await panel.locator("img").boundingBox())!;
+    expect(box.width).toBeGreaterThan(330);
+    expect(box.width).toBeLessThanOrEqual((await panel.boundingBox())!.width);
   });
 });

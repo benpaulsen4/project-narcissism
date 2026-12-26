@@ -64,21 +64,19 @@ test("clicking a node chip with JavaScript off performs a real navigation", asyn
   await expectActivePanel(page, "gruntify");
 });
 
-test("the career-years figure is server-rendered and non-empty", async ({
-  page,
-}, testInfo) => {
-  test.skip(
-    testInfo.project.name !== "desktop",
-    "the uptime footer line only renders visibly on the desktop map",
-  );
-
-  await page.goto("/");
-  const years = page.locator("[data-career-years]");
-  await expect(years).toBeVisible();
-  const text = (await years.textContent())?.trim() ?? "";
-  expect(text.length).toBeGreaterThan(0);
-  expect(Number(text)).toBeGreaterThan(0);
-});
+// Only the desktop map shows the uptime line.
+test(
+  "the career-years figure is server-rendered and non-empty",
+  { tag: "@desktop" },
+  async ({ page }) => {
+    await page.goto("/");
+    const years = page.locator("[data-career-years]");
+    await expect(years).toBeVisible();
+    const text = (await years.textContent())?.trim() ?? "";
+    expect(text.length).toBeGreaterThan(0);
+    expect(Number(text)).toBeGreaterThan(0);
+  },
+);
 
 test("the status word is server-rendered and non-empty on every route", async ({
   page,
@@ -91,53 +89,52 @@ test("the status word is server-rendered and non-empty on every route", async ({
   }
 });
 
-test.describe("the reading sheet without JavaScript", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(
-      testInfo.project.name !== "mobile",
-      "the sheet is the mobile rendition of the panel",
-    );
-  });
+test.describe(
+  "the reading sheet without JavaScript",
+  { tag: "@mobile" },
+  () => {
+    test("/ serves the map with the sheet closed", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator("[data-sheet]")).toHaveCount(1);
+      await expect(page.locator("[data-sheet]")).toBeHidden();
+    });
 
-  test("/ serves the map with the sheet closed", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("[data-sheet]")).toHaveCount(1);
-    await expect(page.locator("[data-sheet]")).toBeHidden();
-  });
+    test("a node route serves its sheet open", async ({ page }) => {
+      await page.goto("/gruntify");
+      await expect(page.locator("[data-sheet]")).toBeVisible();
+      await expect(page.locator('[data-panel="gruntify"]')).toBeVisible();
+    });
 
-  test("a node route serves its sheet open", async ({ page }) => {
-    await page.goto("/gruntify");
-    await expect(page.locator("[data-sheet]")).toBeVisible();
-    await expect(page.locator('[data-panel="gruntify"]')).toBeVisible();
-  });
+    test("/#ben opens the core node's sheet", async ({ page }) => {
+      await page.goto("/#ben");
+      await expect(page.locator("[data-sheet]")).toBeVisible();
+      await expect(page.locator('[data-panel="ben"]')).toBeVisible();
+    });
 
-  test("/#ben opens the core node's sheet", async ({ page }) => {
-    await page.goto("/#ben");
-    await expect(page.locator("[data-sheet]")).toBeVisible();
-    await expect(page.locator('[data-panel="ben"]')).toBeVisible();
-  });
+    test("the core node's chip links to the fragment that opens it", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await expect(
+        page.locator('[data-map="mobile"] [data-node="ben"]'),
+      ).toHaveAttribute("href", "/#ben");
+    });
 
-  test("the core node's chip links to the fragment that opens it", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(
-      page.locator('[data-map="mobile"] [data-node="ben"]'),
-    ).toHaveAttribute("href", "/#ben");
-  });
+    test("the close control is a real link back to the map", async ({
+      page,
+    }) => {
+      await page.goto("/gruntify");
+      await page.locator("[data-sheet-close]").click();
 
-  test("the close control is a real link back to the map", async ({ page }) => {
-    await page.goto("/gruntify");
-    await page.locator("[data-sheet-close]").click();
+      await expect(page).toHaveURL("/");
+      await expect(page.locator("[data-sheet]")).toBeHidden();
+    });
 
-    await expect(page).toHaveURL("/");
-    await expect(page.locator("[data-sheet]")).toBeHidden();
-  });
+    test("the close control also clears the fragment", async ({ page }) => {
+      await page.goto("/#ben");
+      await page.locator("[data-sheet-close]").click();
 
-  test("the close control also clears the fragment", async ({ page }) => {
-    await page.goto("/#ben");
-    await page.locator("[data-sheet-close]").click();
-
-    await expect(page.locator("[data-sheet]")).toBeHidden();
-  });
-});
+      await expect(page.locator("[data-sheet]")).toBeHidden();
+    });
+  },
+);

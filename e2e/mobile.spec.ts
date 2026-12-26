@@ -8,11 +8,7 @@ function scaleOf(matrix: string): number {
   return Number(match[1]);
 }
 
-test.describe("mobile map", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile");
-  });
-
+test.describe("mobile map", { tag: "@mobile" }, () => {
   test("the mobile map is the visible instance and the desktop instance is not", async ({
     page,
   }) => {
@@ -33,20 +29,6 @@ test.describe("mobile map", () => {
       (el) => getComputedStyle(el).transform,
     );
     expect(scaleOf(transform)).toBeCloseTo(0.82, 2);
-  });
-
-  test("zoom controls change the map transform", async ({ page }) => {
-    await page.goto("/");
-    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
-
-    const before = await inner.evaluate((el) => getComputedStyle(el).transform);
-    await page.locator('[data-zoom="in"]').click();
-    const after = await inner.evaluate((el) => getComputedStyle(el).transform);
-    expect(after).not.toBe(before);
-
-    await page.locator('[data-zoom="reset"]').click();
-    const reset = await inner.evaluate((el) => getComputedStyle(el).transform);
-    expect(reset).not.toBe(after);
   });
 
   test("zoom in increases scale and Fit map returns to exactly the fitted scale", async ({
@@ -171,6 +153,71 @@ test.describe("mobile map", () => {
     expect(chip.panned.y - chip.lifted.y).toBeCloseTo(-15, 1);
   });
 
+  test("a pinch then a viewport resize keeps the zoom level", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const map = page.locator('[data-map="mobile"]');
+    const inner = map.locator("[data-map-inner]");
+    const scale = async () =>
+      scaleOf(await inner.evaluate((el) => getComputedStyle(el).transform));
+
+    const fitted = await scale();
+    await map.evaluate((el) => {
+      el.setPointerCapture = () => {}; // synthetic pointers cannot be captured
+      const send = (type: string, id: number, x: number) =>
+        el.dispatchEvent(
+          new PointerEvent(type, { pointerId: id, clientX: x, clientY: 300 }),
+        );
+      send("pointerdown", 1, 150);
+      send("pointerdown", 2, 210);
+      send("pointermove", 2, 240);
+      send("pointerup", 1, 150);
+      send("pointerup", 2, 240);
+    });
+    const pinched = await scale();
+    expect(pinched).toBeGreaterThan(fitted);
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    // The refit runs a frame after the resize is observed.
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+        ),
+    );
+    expect(await scale()).toBeCloseTo(pinched, 5);
+  });
+
+  test("rotating the phone refits every chip inside the map", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.setViewportSize({ width: 844, height: 390 });
+
+    const escaped = () =>
+      page.locator('[data-map="mobile"]').evaluate((map) => {
+        const frame = map.getBoundingClientRect();
+        return [...map.querySelectorAll<HTMLElement>("[data-node]")]
+          .filter((chip) => {
+            const r = chip.getBoundingClientRect();
+            return (
+              r.left < frame.left - 0.5 ||
+              r.right > frame.right + 0.5 ||
+              r.top < frame.top - 0.5 ||
+              r.bottom > frame.bottom + 0.5
+            );
+          })
+          .map((chip) => chip.dataset.node);
+      });
+    await expect.poll(escaped).toEqual([]);
+  });
+
   test("tapping a node opens its panel", async ({ page }) => {
     await page.goto("/");
     await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
@@ -259,11 +306,7 @@ test.describe("mobile map", () => {
   });
 });
 
-test.describe("the tap prompt", () => {
-  test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile");
-  });
-
+test.describe("the tap prompt", { tag: "@mobile" }, () => {
   test("the map opens showing the pan and zoom caption", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-hint-pan]")).toBeVisible();
@@ -273,21 +316,22 @@ test.describe("the tap prompt", () => {
   test("the prompt takes over after a few seconds with nothing open", async ({
     page,
   }) => {
+    await page.clock.install();
     await page.goto("/");
-    await expect(page.locator("[data-hint-tap]")).toBeVisible({
-      timeout: 10_000,
-    });
+    await page.clock.fastForward(5000);
+    await expect(page.locator("[data-hint-tap]")).toBeVisible();
     await expect(page.locator("[data-hint-pan]")).toBeHidden();
   });
 
   test("the swap does not move or resize the caption", async ({ page }) => {
+    await page.clock.install();
     await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
     const caption = page.locator("[data-map-hint]");
     const before = (await caption.boundingBox())!;
 
-    await expect(page.locator("[data-hint-tap]")).toBeVisible({
-      timeout: 10_000,
-    });
+    await page.clock.fastForward(5000);
+    await expect(page.locator("[data-hint-tap]")).toBeVisible();
     const after = (await caption.boundingBox())!;
 
     expect(after.x, "caption x").toBeCloseTo(before.x, 0);
@@ -299,8 +343,9 @@ test.describe("the tap prompt", () => {
   test("a node route never prompts, because its panel is already open", async ({
     page,
   }) => {
+    await page.clock.install();
     await page.goto("/gruntify");
-    await page.waitForTimeout(7000);
+    await page.clock.fastForward(5000);
     await expect(page.locator("[data-hint-tap]")).toBeHidden();
     await expect(page.locator("[data-hint-pan]")).toBeVisible();
   });
@@ -308,21 +353,22 @@ test.describe("the tap prompt", () => {
   test("opening a node retires the prompt for the rest of the page", async ({
     page,
   }) => {
+    await page.clock.install();
     await page.goto("/");
-    await expect(page.locator("[data-hint-tap]")).toBeVisible({
-      timeout: 10_000,
-    });
+    await page.clock.fastForward(5000);
+    await expect(page.locator("[data-hint-tap]")).toBeVisible();
 
     await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await expect(page.locator("[data-hint-tap]")).toBeHidden();
 
     await page.locator("[data-sheet-close]").tap();
-    await page.waitForTimeout(7000);
+    await page.clock.fastForward(5000);
     await expect(page.locator("[data-hint-tap]")).toBeHidden();
     await expect(page.locator("[data-hint-pan]")).toBeVisible();
   });
 
   test("a reload arms the prompt again", async ({ page }) => {
+    await page.clock.install();
     await page.goto("/");
     await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await page.locator("[data-sheet-close]").tap();
@@ -330,8 +376,7 @@ test.describe("the tap prompt", () => {
 
     await page.reload();
 
-    await expect(page.locator("[data-hint-tap]")).toBeVisible({
-      timeout: 10_000,
-    });
+    await page.clock.fastForward(5000);
+    await expect(page.locator("[data-hint-tap]")).toBeVisible();
   });
 });
