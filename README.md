@@ -19,7 +19,7 @@ pnpm dev
 
 ## Adding a node
 
-Each node is a markdown file in `src/content/nodes/`, and the filename becomes its URL. The
+Each node is a markdown file in `src/content/nodes/`, and the filename becomes its URL (`ben.md` is the home page). The
 easiest start is to copy a node of the same kind and change it. The fields are defined in
 `src/content.config.ts`.
 
