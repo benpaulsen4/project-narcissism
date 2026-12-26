@@ -2,16 +2,15 @@
 label: DeckOS
 kind: project
 order: 1
-meta: PROJECT · 2026
-eyebrow: PROJECT · APRIL 2026 · SELF-HOSTED
+meta: "2026"
+eyebrow: Homelab management, April 2026
 pos: { x: 0.853, y: 0.156 }
 posMobile: { x: 0.833, y: 0.098 }
 wiredTo: [frontend, backend, platform]
 screenshot: ../../assets/projects/deckos.png
-stack: TS · REACT · HONO · DOCKER
+stack: TS, React, Hono, Docker
 links:
-  - { label: live demo (soon), accent: true }
-  - { label: github →, href: "https://github.com/benpaulsen4/deck-os" }
+  - { label: GitHub, href: "https://github.com/benpaulsen4/deck-os" }
 seo:
   title: DeckOS — Ben Paulsen
   description: Homelab management that leaves Docker visible. Raw compose files with templates and remote hosts, on a stock Ubuntu box. TypeScript, React, Hono.

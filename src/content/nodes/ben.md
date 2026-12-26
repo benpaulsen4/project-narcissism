@@ -1,18 +1,17 @@
 ---
-label: ben.paulsen
+label: Ben Paulsen
 kind: core
 order: 0
-meta: CORE
-eyebrow: SOFTWARE DEVELOPER · BRISBANE, AU
+eyebrow: Software developer in Brisbane, Australia
 pos: { x: 0.5, y: 0.45 }
 wiredTo: [frontend, backend, platform, product, qut]
 links:
-  - { label: email me, href: "mailto:ben.paulsen4@gmail.com", accent: true }
+  - { label: Email me, href: "mailto:ben.paulsen4@gmail.com", accent: true }
   - {
-      label: linkedin,
+      label: LinkedIn,
       href: "https://www.linkedin.com/in/ben-paulsen-26979b237/",
     }
-  - { label: github, href: "https://github.com/benpaulsen4" }
+  - { label: GitHub, href: "https://github.com/benpaulsen4" }
 seo:
   title: Ben Paulsen — Software Developer, Brisbane
   description: Software developer in Brisbane, Australia. Platform lead at Gruntify, building with .NET, Angular, React and Azure. Explore my work as a system map.

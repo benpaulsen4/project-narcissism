@@ -18,12 +18,12 @@ const href = mobile && node.id === CORE_ID ? `/#${CORE_ID}` : pathFor(node.id);
 
 const box = mobile
   ? {
-      root: "rounded-xl px-3 py-2",
-      row: "gap-2",
+      root: "rounded-xl px-2.5 py-2",
+      row: "gap-1.5",
       dot: "size-1.5",
-      label: "text-[11.5px]",
-      status: "mt-1.5 max-w-[20ch] text-[8.5px]",
-      meta: "mt-1 text-[7.5px]",
+      label: "text-[13px]",
+      status: "mt-1.5 max-w-[20ch] text-[12.5px]",
+      meta: "mt-1 text-[12.5px]",
     }
   : {
       root: "chip",
@@ -41,7 +41,7 @@ const box = mobile
   data-kind={node.kind}
   data-active={active ? "" : null}
   aria-current={active ? "page" : undefined}
-  class="group bg-chip/96 data-active:border-accent data-[kind=core]:border-accent/50 data-[kind=core]:bg-chip absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-white/13 no-underline transition-[transform,border-color,opacity] duration-300 hover:scale-105"
+  class="group bg-chip data-dimmed:bg-depth-2 data-active:border-accent not-data-active:data-[kind=core]:border-accent/50 absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-line no-underline transition-[transform,border-color,background-color] duration-300 hover:scale-105"
   class:list={[box.root]}
   style={`left:${pos.x * 100}%;top:${pos.y * 100}%`}
 >
@@ -55,7 +55,7 @@ const box = mobile
       ]}
     ></span>
     <span
-      class="font-display font-semibold tracking-tight"
+      class="text-ink font-semibold whitespace-nowrap"
       class:list={[box.label]}
     >
       {node.label}
@@ -64,18 +64,20 @@ const box = mobile
   {node.kind === "core" ? (
     <span
       data-status={mobile ? "short" : ""}
-      class="text-ink/45 block font-mono"
+      class="text-muted block font-mono"
       class:list={[box.status]}
     >
       {statusLine(mobile)}
     </span>
   ) : (
-    <span
-      class="text-ink/38 block font-mono font-medium tracking-[0.14em] whitespace-nowrap"
-      class:list={[box.meta]}
-    >
-      {node.meta}
-    </span>
+    node.meta && (
+      <span
+        class="text-muted block font-medium whitespace-nowrap"
+        class:list={[box.meta]}
+      >
+        {node.meta}
+      </span>
+    )
   )}
 </a>
 
@@ -101,10 +103,10 @@ const box = mobile
     margin-top: calc(6 * var(--chip));
     /* 31ch fits "brisbane · currently projecting". Longer words wrap instead of widening the chip. */
     max-width: 31ch;
-    font-size: calc(11.5 * var(--chip));
+    font-size: 12.5px;
   }
   .chip-meta {
     margin-top: calc(4 * var(--chip));
-    font-size: calc(9.5 * var(--chip));
+    font-size: 12.5px;
   }
 </style>

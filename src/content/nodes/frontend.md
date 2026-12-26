@@ -1,9 +1,8 @@
 ---
-label: frontend
+label: Frontend
 kind: capability
 order: 1
-meta: CAPABILITY
-eyebrow: CAPABILITY · EVERY DAY
+eyebrow: What I use to build things people look at
 pos: { x: 0.5, y: 0.192 }
 posMobile: { x: 0.5, y: 0.196 }
 tags: [Angular, React, TypeScript, Next.js, RxJS, HTML/CSS, UX design]

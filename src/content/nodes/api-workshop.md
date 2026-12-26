@@ -2,20 +2,20 @@
 label: API Workshop
 kind: project
 order: 3
-meta: PROJECT · 2025
-eyebrow: PROJECT · JUNE 2025 · SCHEMA EDITOR
-pos: { x: 0.679, y: 0.875 }
-posMobile: { x: 0.664, y: 1 }
+meta: "2025"
+eyebrow: JSON Schema editor, June 2025
+pos: { x: 0.679, y: 0.86 }
+posMobile: { x: 0.695, y: 1 }
 wiredTo: [frontend, platform]
 screenshot: ../../assets/projects/api-workshop.png
-stack: TS · ANGULAR · RXDB · RAILWAY
+stack: TS, Angular, RxDB, Railway
 links:
   - {
-      label: try it out →,
+      label: Try it out!,
       href: "https://api-workshop.benpaulsen.tech/",
       accent: true,
     }
-  - { label: github →, href: "https://github.com/benpaulsen4/api-workshop" }
+  - { label: GitHub, href: "https://github.com/benpaulsen4/api-workshop" }
 seo:
   title: API Workshop — Ben Paulsen
   description: A local-first JSON Schema editor, free and open source, built the way a working developer would want it. Angular, RxDB, Railway.

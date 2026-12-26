@@ -3,7 +3,7 @@ const MIN_SCALE = 0.5;
 const MAX_SCALE = 2.4;
 
 // Top and bottom are larger to clear the caption and zoom buttons in Map.astro.
-export const EDGE_PADDING = { top: 24, right: 16, bottom: 44, left: 16 };
+export const EDGE_PADDING = { top: 32, right: 16, bottom: 48, left: 16 };
 
 // Stops the padding shrinking the map on very short screens.
 const MAX_PADDING_SHARE = 0.3;

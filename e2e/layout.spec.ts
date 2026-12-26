@@ -18,7 +18,10 @@ test.describe("map spacing", () => {
       for (const child of map.children) {
         if (child.hasAttribute("data-map-inner")) continue;
         for (const el of [child, ...child.querySelectorAll("*")]) {
-          if (el.children.length > 0) continue;
+          const hasText = [...el.childNodes].some(
+            (node) => node.nodeType === 3 && node.textContent!.trim(),
+          );
+          if (!hasText) continue;
           const rect = el.getBoundingClientRect();
           if (rect.width === 0 || rect.height === 0) continue;
           overlays.push({
@@ -125,8 +128,10 @@ test.describe("map spacing", () => {
           const out: string[] = [];
           for (const chip of map.querySelectorAll("[data-node]")) {
             if ((chip as HTMLElement).dataset.kind === "core") continue;
-            const meta = chip.querySelector("[data-dot]")!.parentElement!
-              .nextElementSibling as HTMLElement;
+            const meta =
+              chip.querySelector("[data-dot]")!.parentElement!
+                .nextElementSibling;
+            if (!meta) continue;
             const lineHeight = parseFloat(getComputedStyle(meta).lineHeight);
             const height = meta.getBoundingClientRect().height;
             if (height > lineHeight * 1.5) {

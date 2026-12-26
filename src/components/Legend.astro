@@ -10,11 +10,11 @@ const items = Object.values(KIND_STYLE).filter((style) => style.legend);
 ---
 
 <div
-  class="text-ink/42 flex items-center font-mono font-medium tracking-[0.1em]"
+  class="text-muted flex items-center font-medium"
   class:list={[
     variant === "mobile"
-      ? "flex-wrap gap-x-3 gap-y-1 text-[8.5px]"
-      : "gap-[18px] text-[10.5px]",
+      ? "flex-wrap gap-x-3 gap-y-0.5 text-[12.5px]/[15px]"
+      : "gap-[18px] text-[13px]",
   ]}
 >
   {items.map((item) => (

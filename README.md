@@ -39,7 +39,7 @@ pnpm dev
 
 Every node is one markdown file in `src/content/nodes/`. Frontmatter carries structure;
 the body is the panel prose. Adding a project means adding one file — the map's edges,
-each panel's "wired to →" line, and the node and edge counts are all derived from the
+each panel's "Wired to" line, and the node and edge counts are all derived from the
 `wiredTo` arrays, so nothing else needs updating.
 
 Positions are normalised 0–1. `pos` is the desktop layout; `posMobile` overrides it on
@@ -51,7 +51,7 @@ Two decisions in the code are not obvious from reading it in isolation:
 
 - **`compressHTML: true` in `astro.config.mjs` must stay `true`.** Astro's `'jsx'`
   compression mode collapses whitespace, which destroys the `·`-separated spacing in the
-  inline mono labels used across the map and panels. Don't switch compression modes to
+  inline labels used across the map and panels. Don't switch compression modes to
   chase a smaller build without re-checking that spacing.
 - **`data-dragged` on the pan/zoom container (`src/scripts/panzoom.ts`,
   read by `src/scripts/map.ts`) distinguishes a pan from a tap.** Touch pan/zoom and node

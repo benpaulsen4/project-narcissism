@@ -120,10 +120,10 @@ test.describe("map navigation", () => {
 
     const dimmed = page.locator('[data-node="gruntify"]').first();
     await expect(dimmed).toHaveAttribute("data-dimmed", "");
-    await expect(dimmed).toHaveCSS("opacity", "0.32");
+    await expect(dimmed.locator("> span").first()).toHaveCSS("opacity", "0.7");
 
     const related = page.locator('[data-node="frontend"]').first();
-    await expect(related).toHaveCSS("opacity", "1");
+    await expect(related.locator("> span").first()).toHaveCSS("opacity", "1");
   });
 
   test("the footer shows the node and edge counts", async ({ page }) => {
@@ -255,6 +255,8 @@ test.describe("map geometry away from the two default viewports", () => {
   }
 
   const WIDTHS_AND_RENDITIONS: Array<[number, "desktop" | "mobile"]> = [
+    [320, "mobile"],
+    [390, "mobile"],
     [768, "mobile"],
     [800, "mobile"],
     [900, "mobile"],

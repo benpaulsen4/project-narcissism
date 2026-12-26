@@ -10,7 +10,7 @@ const nodes = defineCollection({
       label: z.string(),
       kind: z.enum(KINDS),
       order: z.number(),
-      meta: z.string(),
+      meta: z.string().optional(),
       eyebrow: z.string(),
       pos: z.object({ x: z.number(), y: z.number() }),
       posMobile: z.object({ x: z.number(), y: z.number() }).optional(),
@@ -27,7 +27,7 @@ const nodes = defineCollection({
         .array(
           z.object({
             label: z.string(),
-            href: z.string().optional(),
+            href: z.string(),
             accent: z.boolean().default(false),
           }),
         )

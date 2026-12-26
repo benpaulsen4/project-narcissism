@@ -2,11 +2,11 @@
 label: QUT
 kind: education
 order: 1
-meta: EDUCATION · 2019–22
-eyebrow: EDUCATION · BRISBANE · ORIGIN NODE
+meta: 2019–22
+eyebrow: Queensland University of Technology, 2019 – 2022
 pos: { x: 0.156, y: 0.74 }
 posMobile: { x: 0.156, y: 0.79 }
-stack: CS + BUSINESS · DISTINCTION · 2019–2022
+stack: CS + Business, distinction, 2019–2022
 seo:
   title: QUT — Ben Paulsen
   description: Bachelor of Information Technology (Computer Science) and Bachelor of Business (Management), both with distinction, from QUT Brisbane.

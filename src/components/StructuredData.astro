@@ -20,7 +20,7 @@ const education = nodes.find((n) => n.kind === "education");
 
 const hrefs = nodes
   .find((n) => n.id === CORE_ID)!
-  .links.flatMap(({ href }) => (href ? [href] : []));
+  .links.map(({ href }) => href);
 const isEmail = (href: string) => href.startsWith("mailto:");
 
 const graph: Record<string, unknown>[] = [

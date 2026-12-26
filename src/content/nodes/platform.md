@@ -1,21 +1,11 @@
 ---
-label: platform
+label: Platform
 kind: capability
 order: 3
-meta: CAPABILITY
-eyebrow: CAPABILITY · INFRA AS CODE, CI/CD
+eyebrow: Azure at work, Linux at home
 pos: { x: 0.5, y: 0.70 }
 posMobile: { x: 0.5, y: 0.70 }
-tags:
-  [
-    Azure,
-    Bicep / ARM,
-    Terraform,
-    GitHub Actions,
-    Azure Pipelines,
-    Docker,
-    Linux,
-  ]
+tags: [Azure, Bicep / ARM, GitHub Actions, Azure Pipelines, Docker, Linux]
 seo:
   title: Platform — Ben Paulsen
   description: Infrastructure as code and pipeline work across Azure and GitHub. Bicep, Terraform, GitHub Actions, Docker and Linux.

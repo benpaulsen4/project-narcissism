@@ -35,22 +35,22 @@ const core = nodes.find((n) => n.id === CORE_ID)!;
     <div
       data-sheet
       data-open={sheetOpen ? "" : null}
-      class="desktop:border-l desktop:relative desktop:min-h-0 border-white/8"
+      class="desktop:border-l desktop:relative desktop:min-h-0 border-line"
     >
       {/* An unconditional inset-0 would override the sheet's "top" in global.css. */}
       <div data-sheet-surface class="bg-panel desktop:inset-0 absolute">
         <div class="bg-panel desktop:hidden absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-end rounded-t-2xl px-3">
           <span
-            class="bg-ink/20 pointer-events-none absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full"
+            class="bg-line pointer-events-none absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full"
             aria-hidden="true"
           ></span>
           <a
             data-sheet-close
             href={pathFor(CORE_ID)}
             aria-label="Close reading panel"
-            class="text-ink/60 flex size-8 items-center justify-center rounded-full border border-white/12 font-mono text-[13px] leading-none no-underline"
+            class="text-ink border-line flex size-8 items-center justify-center rounded-full border text-xl leading-none no-underline"
           >
-            ✕
+            ×
           </a>
         </div>
 

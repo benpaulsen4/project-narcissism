@@ -1,27 +1,54 @@
 @import "tailwindcss";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/ibm-plex-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  --color-canvas: #0b0d11;
-  --color-panel: #0e1116;
-  --color-chip: #12161c;
-  --color-ink: #e6e9ee;
-  --color-accent: oklch(0.8 0.16 165);
-  --color-job: oklch(0.82 0.14 75);
-  --color-edu: oklch(0.75 0.14 300);
-  --color-cap: #8d97a8;
+  --color-canvas: #0f2a2f;
+  --color-panel: #17363b;
+  --color-chip: #17383d;
+  --color-depth-1: #1b474d;
+  --color-depth-2: #14383e;
+  --color-depth-3: #0f2a2f;
+  --color-ink: #f1f5f2;
+  --color-muted: #b9ccc7;
+  --color-line: #3d5c60;
+  --color-edge: #8fb3b0;
+  --color-accent: #a9d8c4;
+  --color-on-accent: #102c31;
+  --color-job: #f4c27a;
+  --color-edu: #cfb8f5;
+  --color-cap: #9db8b6;
 
-  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   /* Below this, desktop chips collide, so the mobile map takes over. Read by map.ts. */
   --breakpoint-desktop: 1152px;
 }
 
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-canvas: #e3eeec;
+    --color-panel: #fbfdfc;
+    --color-chip: #ffffff;
+    --color-depth-1: #f6fbf9;
+    --color-depth-2: #e1edeb;
+    --color-depth-3: #c6dad8;
+    --color-ink: #16363b;
+    --color-muted: #3f5b61;
+    --color-line: #a9c0bf;
+    --color-edge: #557a7c;
+    --color-accent: #0f6b6b;
+    --color-on-accent: #ffffff;
+    --color-job: #b86a08;
+    --color-edu: #7650b8;
+    --color-cap: #5f7a7a;
+  }
+}
+
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light dark;
   }
 
   html,
@@ -71,16 +98,29 @@
 }
 
 @layer components {
+  [data-map] {
+    background: radial-gradient(
+      130% 120% at 12% -10% in oklab,
+      var(--color-depth-1),
+      var(--color-depth-2) 45%,
+      var(--color-depth-3)
+    );
+  }
+
   [data-edge][data-traced] {
     stroke: var(--color-accent);
     stroke-width: 2;
     opacity: 1;
   }
   [data-edge][data-dimmed] {
-    opacity: 0.22;
+    opacity: 0.4;
   }
-  [data-node][data-dimmed] {
-    opacity: 0.32;
+  /* Fade the contents, not the chip, or the edges behind it would show through. */
+  [data-node] > * {
+    transition: opacity 300ms;
+  }
+  [data-node][data-dimmed] > * {
+    opacity: 0.7;
   }
 
   [data-node][data-kind="core"] [data-dot] {
@@ -148,10 +188,10 @@
 
     [data-sheet-surface] {
       inset: 5rem 0 0;
-      border-top: 1px solid rgb(255 255 255 / 0.1);
+      border-top: 1px solid var(--color-line);
       border-top-left-radius: 1rem;
       border-top-right-radius: 1rem;
-      box-shadow: 0 -18px 44px rgb(0 0 0 / 0.5);
+      box-shadow: 0 -18px 44px rgb(0 0 0 / 0.25);
       transform: translateY(100%);
       transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
     }
@@ -161,20 +201,5 @@
       [data-sheet-surface] {
       transform: translateY(0);
     }
-  }
-
-  [data-panel="ben"] a[href^="mailto:"] {
-    border-radius: 9999px;
-    background: var(--color-accent);
-    padding: 0.625rem 1.0625rem;
-    color: var(--color-canvas);
-    text-decoration: none;
-  }
-  [data-panel="ben"] a:not([href^="mailto:"]) {
-    border-radius: 9999px;
-    border: 1px solid rgb(255 255 255 / 0.18);
-    padding: 0.625rem 1.0625rem;
-    color: var(--color-ink);
-    text-decoration: none;
   }
 }

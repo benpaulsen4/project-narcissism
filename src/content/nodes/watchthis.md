@@ -2,20 +2,20 @@
 label: WatchThis
 kind: project
 order: 2
-meta: PROJECT · 2025
-eyebrow: PROJECT · NOVEMBER 2025 · SOCIAL
+meta: "2025"
+eyebrow: TV and movie tracker, November 2025
 pos: { x: 0.853, y: 0.74 }
 posMobile: { x: 0.833, y: 0.79 }
 wiredTo: [frontend, backend]
 screenshot: ../../assets/projects/watchthis.png
-stack: TS · NEXT.JS · DRIZZLE · POSTGRES
+stack: TS, Next.js, Drizzle, Postgres
 links:
   - {
-      label: try it out →,
+      label: Try it out!,
       href: "https://watchthis.benpaulsen.tech/",
       accent: true,
     }
-  - { label: github →, href: "https://github.com/benpaulsen4/watch-this" }
+  - { label: GitHub, href: "https://github.com/benpaulsen4/watch-this" }
 seo:
   title: WatchThis — Ben Paulsen
   description: A TV and film tracker built around the people you watch with. TMDB data, shared lists and in-sync watch history. Next.js, Drizzle, Postgres.
