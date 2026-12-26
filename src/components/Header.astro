@@ -14,7 +14,10 @@ const links = Astro.props.links
   .sort((a, b) => a.label.localeCompare(b.label));
 ---
 
-<header class="bg-panel flex h-16 flex-none items-center justify-between gap-4 border-b border-line px-7 max-md:h-14 max-md:px-5">
+<header
+  data-behind-sheet
+  class="bg-panel flex h-16 flex-none items-center justify-between gap-4 border-b border-line px-7 max-md:h-14 max-md:px-5"
+>
   <div class="flex items-center gap-3.5">
     <a
       href={pathFor(CORE_ID)}

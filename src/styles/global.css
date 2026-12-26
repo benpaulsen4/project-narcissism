@@ -140,6 +140,10 @@
     }
   }
 
+  html:not([data-js]) :is([data-map-hint], [data-zoom-controls]) {
+    visibility: hidden;
+  }
+
   [data-hint-pan],
   [data-hint-tap] {
     transition:

@@ -10,6 +10,8 @@ import {
 } from "../lib/geometry";
 
 const DRAG_THRESHOLD_PX = 6;
+const WHEEL_ZOOM_PER_PX = 0.002;
+const WHEEL_LINE_PX = 16;
 
 export function initPanZoom(): void {
   const host = document.querySelector<HTMLElement>('[data-map="mobile"]');
@@ -182,11 +184,19 @@ export function initPanZoom(): void {
   // Chips are links, which browsers drag natively.
   host.addEventListener("dragstart", (event) => event.preventDefault());
 
+  const wheelPixels = ({ deltaY, deltaMode }: WheelEvent) => {
+    if (deltaMode === WheelEvent.DOM_DELTA_LINE) return deltaY * WHEEL_LINE_PX;
+    if (deltaMode === WheelEvent.DOM_DELTA_PAGE)
+      return deltaY * host.clientHeight;
+    return deltaY;
+  };
+
   host.addEventListener(
     "wheel",
     (event: WheelEvent) => {
       event.preventDefault();
-      zoomAt(event.deltaY < 0 ? 1.12 : 0.89, event.clientX, event.clientY);
+      const factor = Math.exp(-wheelPixels(event) * WHEEL_ZOOM_PER_PX);
+      zoomAt(factor, event.clientX, event.clientY);
     },
     { passive: false },
   );

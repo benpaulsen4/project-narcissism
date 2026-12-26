@@ -7,6 +7,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 export default defineConfig({
   site: "https://benpaulsen.tech",
   output: "static",
+  trailingSlash: "never",
   compressHTML: true,
   markdown: { processor: satteri({ features: { smartPunctuation: false } }) },
   integrations: [sitemap()],

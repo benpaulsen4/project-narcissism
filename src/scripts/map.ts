@@ -7,6 +7,7 @@ const EDGE_SELECTOR = "[data-edge]";
 const SHEET_SELECTOR = "[data-sheet]";
 const SURFACE_SELECTOR = "[data-sheet-surface]";
 const CLOSE_SELECTOR = "[data-sheet-close]";
+const COVERED_SELECTOR = "[data-behind-sheet]";
 const ANNOUNCE_SELECTOR = "[data-announce]";
 
 interface View {
@@ -44,12 +45,19 @@ export function initMap(): void {
   const sheet = document.querySelector<HTMLElement>(SHEET_SELECTOR);
   const closer = document.querySelector<HTMLElement>(CLOSE_SELECTOR);
   const announcer = document.querySelector<HTMLElement>(ANNOUNCE_SELECTOR);
+  const covered = document.querySelectorAll<HTMLElement>(COVERED_SELECTOR);
   const narrow = narrowQuery();
 
   let current = viewFor(window.location);
   let opener: HTMLElement | null = null;
 
   const trace = createTracer(nodes, edges);
+
+  const syncInert = () => {
+    for (const el of covered) {
+      el.toggleAttribute("inert", narrow.matches && current.open);
+    }
+  };
 
   const select = (view: View, { push }: { push: boolean }) => {
     current = view;
@@ -72,10 +80,11 @@ export function initMap(): void {
     }
 
     sheet?.toggleAttribute("data-open", view.open);
+    syncInert();
 
     const url = urlFor(view, narrow.matches);
     if (push && url !== location.pathname + location.hash) {
-      history.pushState(view, "", url);
+      history.pushState(null, "", url);
     }
     trace(view.id === CORE_ID ? null : view.id);
   };
@@ -183,7 +192,6 @@ export function initMap(): void {
     announce();
   };
 
-  // No aria-modal: focus is not trapped in the sheet.
   const syncRole = () => {
     if (!sheet) return;
     if (narrow.matches) {
@@ -200,9 +208,11 @@ export function initMap(): void {
   document.addEventListener("pointerout", onLeave);
   document.addEventListener("keydown", onKeyDown);
   window.addEventListener("popstate", onPop);
-  narrow.addEventListener("change", syncRole);
+  narrow.addEventListener("change", () => {
+    syncRole();
+    syncInert();
+  });
 
   syncRole();
   select(current, { push: false });
-  history.replaceState(current, "", urlFor(current, narrow.matches));
 }

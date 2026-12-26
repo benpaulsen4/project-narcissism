@@ -84,6 +84,12 @@ test.describe("map navigation", { tag: "@desktop" }, () => {
     await expect(announcer).toHaveText(qut!);
   });
 
+  test("loading a page keeps its query string", async ({ page }) => {
+    await page.goto("/?utm_source=cv");
+    await expect(page.locator("html")).toHaveAttribute("data-js", "");
+    await expect(page).toHaveURL("/?utm_source=cv");
+  });
+
   test("ctrl-click leaves the current page alone", async ({ page }) => {
     await page.goto("/");
     await page
@@ -384,6 +390,27 @@ test.describe(
         expect(from.y - to.y).toBeGreaterThan(50);
         await expect(page).toHaveURL("/");
       });
+
+      for (const [label, deltaY, deltaMode, min, max] of [
+        ["a light trackpad scroll zooms a little", -4, 0, 1.001, 1.02],
+        ["a mouse notch zooms clearly", -100, 0, 1.15, 1.3],
+        ["a mouse notch measured in lines zooms clearly", -3, 1, 1.05, 1.3],
+        ["scrolling down zooms out", 100, 0, 0.75, 0.87],
+      ] as const) {
+        test(label, async ({ page }) => {
+          const grew = await page.locator('[data-map="mobile"]').evaluate(
+            (map, init) => {
+              const chip = map.querySelector('[data-node="ben"]')!;
+              const before = chip.getBoundingClientRect().width;
+              map.dispatchEvent(new WheelEvent("wheel", init));
+              return chip.getBoundingClientRect().width / before;
+            },
+            { deltaY, deltaMode },
+          );
+          expect(grew).toBeGreaterThan(min);
+          expect(grew).toBeLessThan(max);
+        });
+      }
 
       test("a plain click (no drag) on a node opens its panel", async ({
         page,

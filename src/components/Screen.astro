@@ -21,6 +21,7 @@ const core = nodes.find((n) => n.id === CORE_ID)!;
 
   <div class="max-desktop:flex max-desktop:flex-col grid min-h-0 flex-1 grid-cols-[1fr_440px]">
     <nav
+      data-behind-sheet
       class="max-desktop:min-h-0 max-desktop:flex-1 relative"
       aria-label="System map"
     >
@@ -32,33 +33,35 @@ const core = nodes.find((n) => n.id === CORE_ID)!;
       </div>
     </nav>
 
-    <div
-      data-sheet
-      data-open={sheetOpen ? "" : null}
-      class="desktop:border-l desktop:relative desktop:min-h-0 border-line"
-    >
-      {/* An unconditional inset-0 would override the sheet's "top" in global.css. */}
-      <div data-sheet-surface class="bg-panel desktop:inset-0 absolute">
-        <div class="bg-panel desktop:hidden absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-end rounded-t-2xl px-3">
-          <span
-            class="bg-line pointer-events-none absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full"
-            aria-hidden="true"
-          ></span>
-          <a
-            data-sheet-close
-            href={pathFor(CORE_ID)}
-            aria-label="Close reading panel"
-            class="text-ink border-line flex size-8 items-center justify-center rounded-full border text-xl leading-none no-underline"
-          >
-            ×
-          </a>
-        </div>
+    <main class="desktop:min-h-0">
+      <div
+        data-sheet
+        data-open={sheetOpen ? "" : null}
+        class="desktop:border-l desktop:relative desktop:h-full border-line"
+      >
+        {/* An unconditional inset-0 would override the sheet's "top" in global.css. */}
+        <div data-sheet-surface class="bg-panel desktop:inset-0 absolute">
+          <div class="bg-panel desktop:hidden absolute inset-x-0 top-0 z-10 flex h-11 items-center justify-end rounded-t-2xl px-3">
+            <span
+              class="bg-line pointer-events-none absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full"
+              aria-hidden="true"
+            ></span>
+            <a
+              data-sheet-close
+              href={pathFor(CORE_ID)}
+              aria-label="Close reading panel"
+              class="text-ink border-line flex size-8 items-center justify-center rounded-full border text-xl leading-none no-underline"
+            >
+              ×
+            </a>
+          </div>
 
-        {nodes.map((node) => (
-          <Panel node={node} nodes={nodes} active={node.id === activeId} />
-        ))}
+          {nodes.map((node) => (
+            <Panel node={node} nodes={nodes} active={node.id === activeId} />
+          ))}
+        </div>
       </div>
-    </div>
+    </main>
   </div>
 
   <p data-announce aria-live="polite" class="sr-only"></p>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampAxis,
+  clampScale,
   computeFitScale,
   FIT_SCALE,
   zoomAbout,
@@ -17,6 +18,14 @@ describe("zoomAbout", () => {
       (50 - v.ty) / v.scale,
     ];
     expect(at(after)).toEqual(at(before));
+  });
+});
+
+describe("clampScale", () => {
+  it("stops at both zoom limits", () => {
+    expect(clampScale(0.1)).toBe(0.5);
+    expect(clampScale(1)).toBe(1);
+    expect(clampScale(10)).toBe(2.4);
   });
 });
 

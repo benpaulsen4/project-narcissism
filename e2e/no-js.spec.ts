@@ -46,6 +46,22 @@ test("the 404 page is noindex and claims no canonical URL", async ({
   await expect(page.locator('main a[href="/"]')).toHaveCount(1);
 });
 
+test("every sitemap URL is a page's canonical URL", async ({ page }) => {
+  const sitemap = await (await page.request.get("/sitemap-0.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    ([, url]) => url,
+  );
+
+  const canonicals = [];
+  for (const [path] of ROUTES) {
+    await page.goto(path);
+    canonicals.push(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+    );
+  }
+  expect(urls.sort()).toEqual(canonicals.sort());
+});
+
 test("node chips are real links without JavaScript", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-node="deckos"]').first()).toHaveAttribute(
@@ -97,6 +113,14 @@ test.describe(
       await page.goto("/");
       await expect(page.locator("[data-sheet]")).toHaveCount(1);
       await expect(page.locator("[data-sheet]")).toBeHidden();
+    });
+
+    test("controls that need JavaScript are hidden", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator("[data-map-hint]")).toHaveCount(1);
+      await expect(page.locator("[data-hint-pan]")).toBeHidden();
+      await expect(page.locator("[data-zoom]")).toHaveCount(3);
+      await expect(page.locator("[data-zoom]:visible")).toHaveCount(0);
     });
 
     test("a node route serves its sheet open", async ({ page }) => {

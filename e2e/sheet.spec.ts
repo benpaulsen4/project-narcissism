@@ -141,6 +141,26 @@ test.describe("mobile reading sheet", { tag: "@mobile" }, () => {
     await expect(page.locator("[data-sheet-close]")).toBeFocused();
   });
 
+  test("the header and map are inert only while the sheet covers them", async ({
+    page,
+  }) => {
+    const covered = page.locator("header[inert], nav[inert]");
+    await page.goto("/");
+    await expect(covered).toHaveCount(0);
+
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
+    await expect(covered).toHaveCount(2);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(covered).toHaveCount(0);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(covered).toHaveCount(2);
+
+    await page.goBack();
+    await expect(covered).toHaveCount(0);
+  });
+
   test("closing returns focus to the chip that opened the sheet", async ({
     page,
   }) => {
@@ -179,6 +199,19 @@ test.describe("mobile reading sheet", { tag: "@mobile" }, () => {
     await expectActivePanel(page, "deckos");
   });
 });
+
+// Runs in Chromium only: WebKit can leave links out of the tab order.
+test(
+  "the first Tab on a node route lands in the sheet",
+  { tag: "@desktop" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/gruntify");
+    await expect(page.locator("html")).toHaveAttribute("data-js", "");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("[data-sheet-close]")).toBeFocused();
+  },
+);
 
 test.describe(
   "desktop panel is untouched by the sheet",
