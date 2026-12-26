@@ -326,6 +326,28 @@ test.describe("map geometry away from the two default viewports", () => {
     });
   }
 
+  test("the map refits after a resize with reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.setViewportSize({ width: 640, height: 360 });
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+
+    const caption = (await page.locator("[data-map-hint]").boundingBox())!;
+    const chip = (await page
+      .locator('[data-map="mobile"] [data-node="gruntify"]')
+      .boundingBox())!;
+    expect(chip.y).toBeGreaterThan(caption.y + caption.height);
+  });
+
   test("dragging far beyond the content cannot strand it off-screen", async ({
     page,
   }) => {
