@@ -2,6 +2,7 @@
 import Header from "./Header.astro";
 import Map from "./Map.astro";
 import Panel from "./Panel.astro";
+import { CORE_ID, pathFor } from "../lib/graph";
 import type { SiteNode } from "../lib/nodes";
 
 interface Props {
@@ -11,11 +12,12 @@ interface Props {
 
 const { nodes, activeId } = Astro.props;
 
-const sheetOpen = activeId !== "ben";
+const sheetOpen = activeId !== CORE_ID;
+const core = nodes.find((n) => n.id === CORE_ID)!;
 ---
 
 <div class="flex h-dvh flex-col overflow-hidden">
-  <Header />
+  <Header links={core.links} />
 
   <div class="max-desktop:flex max-desktop:flex-col grid min-h-0 flex-1 grid-cols-[1fr_440px]">
     <nav
@@ -44,7 +46,7 @@ const sheetOpen = activeId !== "ben";
           ></span>
           <a
             data-sheet-close
-            href="/"
+            href={pathFor(CORE_ID)}
             aria-label="Close reading panel"
             class="text-ink/60 flex size-8 items-center justify-center rounded-full border border-white/12 font-mono text-[13px] leading-none no-underline"
           >

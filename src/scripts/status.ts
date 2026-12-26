@@ -1,15 +1,11 @@
-import { careerYears, statusWord } from "../lib/dates";
+import { careerYears, statusLine } from "../lib/dates";
 
 const TICK_MS = 60_000;
 
 export function initStatus(): void {
   const render = () => {
-    const word = statusWord();
     for (const el of document.querySelectorAll<HTMLElement>("[data-status]")) {
-      el.textContent =
-        el.dataset.status === "short"
-          ? `currently ${word}`
-          : `brisbane · currently ${word}`;
+      el.textContent = statusLine(el.dataset.status === "short");
     }
   };
 

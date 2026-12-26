@@ -80,8 +80,8 @@ function clampAxis(
 }
 
 export function initPanZoom(): void {
-  const host = document.getElementById("bpGM");
-  const inner = document.getElementById("bpGMinner");
+  const host = document.querySelector<HTMLElement>('[data-map="mobile"]');
+  const inner = host?.querySelector<HTMLElement>("[data-map-inner]");
   if (!host || !inner) return;
 
   let scale = FIT_SCALE;

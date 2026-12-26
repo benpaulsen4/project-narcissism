@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CAREER_START, careerYears, statusWord } from "../src/lib/dates";
+import {
+  CAREER_START,
+  careerYears,
+  statusLine,
+  statusWord,
+} from "../src/lib/dates";
 
 const bris = (isoLocal: string) => new Date(`${isoLocal}+10:00`);
 
@@ -124,5 +129,13 @@ describe("statusWord", () => {
 
   it("is correct regardless of the caller's own timezone", () => {
     expect(statusWord(new Date("2026-08-16T22:00:00Z"))).toBe("working");
+  });
+});
+
+describe("statusLine", () => {
+  it("drops the city from the short status line", () => {
+    const noon = new Date("2026-07-06T02:00:00Z"); // Monday 12:00 in Brisbane
+    expect(statusLine(false, noon)).toBe("brisbane · currently working");
+    expect(statusLine(true, noon)).toBe("currently working");
   });
 });

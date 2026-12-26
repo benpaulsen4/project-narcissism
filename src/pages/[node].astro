@@ -3,12 +3,13 @@ import type { GetStaticPaths } from "astro";
 import Base from "../layouts/Base.astro";
 import Screen from "../components/Screen.astro";
 import StructuredData from "../components/StructuredData.astro";
+import { CORE_ID, pathFor } from "../lib/graph";
 import { loadNodes } from "../lib/nodes";
 
 export const getStaticPaths = (async () => {
   const nodes = await loadNodes();
   return nodes
-    .filter((node) => node.id !== "ben")
+    .filter((node) => node.id !== CORE_ID)
     .map((node) => ({
       params: { node: node.id },
       props: { activeId: node.id },
@@ -23,7 +24,7 @@ const active = nodes.find((n) => n.id === activeId)!;
 <Base
   title={active.seo.title}
   description={active.seo.description}
-  canonicalPath={`/${active.id}`}
+  canonicalPath={pathFor(active.id)}
   ogImage={`/og/${active.id}.png`}
 >
   <StructuredData slot="head" nodes={nodes} activeId={activeId} />

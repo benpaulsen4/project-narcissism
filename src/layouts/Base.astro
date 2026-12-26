@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { CORE_ID } from "../lib/graph";
 
 interface Props {
   title: string;
@@ -12,7 +13,7 @@ interface Props {
 const { title, description, canonicalPath, ogImage } = Astro.props;
 const site = Astro.site!;
 const canonical = canonicalPath ? new URL(canonicalPath, site).href : undefined;
-const og = new URL(ogImage ?? "/og/ben.png", site).href;
+const og = new URL(ogImage ?? `/og/${CORE_ID}.png`, site).href;
 const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 

@@ -2,19 +2,12 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import { readFile } from "node:fs/promises";
 import satori from "satori";
 import sharp from "sharp";
+import type { NodeKind } from "../../lib/graph";
+import { KIND_STYLE } from "../../lib/kinds";
 import { loadNodes } from "../../lib/nodes";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-
-// Hex copies of the theme colours: resvg renders oklch() as black.
-const KIND_COLOUR: Record<string, string> = {
-  core: "#2bdda4",
-  capability: "#8d97a8",
-  project: "#2bdda4",
-  job: "#f9b64f",
-  education: "#bc98f9",
-};
 
 export const getStaticPaths = (async () => {
   const nodes = await loadNodes();
@@ -75,8 +68,9 @@ export const GET: APIRoute = async ({ props }) => {
   const { label, eyebrow, kind } = props as {
     label: string;
     eyebrow: string;
-    kind: string;
+    kind: NodeKind;
   };
+  const { hex } = KIND_STYLE[kind];
 
   const fontData = await readFile(
     "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff",
@@ -106,9 +100,9 @@ export const GET: APIRoute = async ({ props }) => {
                 gap: 10,
                 fontSize: EYEBROW_FONT_SIZE,
                 letterSpacing: 4,
-                color: KIND_COLOUR[kind],
+                color: hex,
               },
-              children: eyebrowChildren(eyebrow, KIND_COLOUR[kind]),
+              children: eyebrowChildren(eyebrow, hex),
             },
           },
           {

@@ -95,7 +95,7 @@ test.describe("map navigation", () => {
     page,
   }) => {
     await page.goto("/");
-    const map = page.locator("#bpG");
+    const map = page.locator('[data-map="desktop"]');
     await expect(map).toBeVisible();
 
     const box = await map.boundingBox();
@@ -166,8 +166,8 @@ test.describe("map geometry away from the two default viewports", () => {
         box(el).width > 0 &&
         box(el).height > 0;
 
-      const desktopMap = document.querySelector("#bpG");
-      const mobileMap = document.querySelector("#bpGM");
+      const desktopMap = document.querySelector('[data-map="desktop"]');
+      const mobileMap = document.querySelector('[data-map="mobile"]');
       const rendition = isVisible(desktopMap)
         ? "desktop"
         : isVisible(mobileMap)
@@ -248,7 +248,7 @@ test.describe("map geometry away from the two default viewports", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       return page
-        .locator('#bpG [data-node="ben"]')
+        .locator('[data-map="desktop"] [data-node="ben"]')
         .evaluate((el) => el.getBoundingClientRect().width);
     };
 
@@ -290,7 +290,7 @@ test.describe("map geometry away from the two default viewports", () => {
     await page.setViewportSize({ width: 640, height: 360 });
     await page.goto("/");
 
-    const host = page.locator("#bpGM");
+    const host = page.locator('[data-map="mobile"]');
     const box = (await host.boundingBox())!;
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
@@ -307,10 +307,12 @@ test.describe("map geometry away from the two default viewports", () => {
       await page.mouse.up();
 
       const overlap = await page.evaluate(() => {
-        const hostEl = document.querySelector("#bpGM")!;
+        const hostEl = document.querySelector('[data-map="mobile"]')!;
         const hostRect = hostEl.getBoundingClientRect();
         const nodeEls = [
-          ...document.querySelectorAll("#bpGMinner [data-node]"),
+          ...document.querySelectorAll(
+            '[data-map="mobile"] [data-map-inner] [data-node]',
+          ),
         ];
         let left = Infinity,
           top = Infinity,
@@ -348,7 +350,9 @@ test.describe("map geometry away from the two default viewports", () => {
     await page.goto("/");
 
     const closed = await page.evaluate(() => {
-      const host = document.querySelector("#bpGM")!.getBoundingClientRect();
+      const host = document
+        .querySelector('[data-map="mobile"]')!
+        .getBoundingClientRect();
       const sheet = document.querySelector("[data-sheet]")!;
       return {
         mapHeight: host.height,
@@ -395,8 +399,8 @@ test.describe("map geometry away from the two default viewports", () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width: 1000, height: 800 });
       await page.goto("/");
-      await expect(page.locator("#bpGM")).toBeVisible();
-      await expect(page.locator("#bpG")).toBeHidden();
+      await expect(page.locator('[data-map="mobile"]')).toBeVisible();
+      await expect(page.locator('[data-map="desktop"]')).toBeHidden();
     });
 
     test("zoom buttons carry their labels and change the map transform", async ({
@@ -415,7 +419,7 @@ test.describe("map geometry away from the two default viewports", () => {
         "Zoom in",
       );
 
-      const inner = page.locator("#bpGMinner");
+      const inner = page.locator('[data-map="mobile"] [data-map-inner]');
       const before = await inner.evaluate(
         (el) => getComputedStyle(el).transform,
       );
@@ -433,12 +437,14 @@ test.describe("map geometry away from the two default viewports", () => {
         await page.locator('[data-zoom="in"]').click();
       }
 
-      const inner = page.locator("#bpGMinner");
+      const inner = page.locator('[data-map="mobile"] [data-map-inner]');
       const before = await inner.evaluate(
         (el) => getComputedStyle(el).transform,
       );
 
-      const hostBox = (await page.locator("#bpGM").boundingBox())!;
+      const hostBox = (await page
+        .locator('[data-map="mobile"]')
+        .boundingBox())!;
       const cx = hostBox.x + hostBox.width / 2;
       const cy = hostBox.y + hostBox.height / 2;
 
@@ -457,7 +463,7 @@ test.describe("map geometry away from the two default viewports", () => {
     test("a plain click (no drag) on a node opens its panel", async ({
       page,
     }) => {
-      await page.locator("#bpGM [data-node='gruntify']").click();
+      await page.locator('[data-map="mobile"] [data-node="gruntify"]').click();
       await expect(page).toHaveURL("/gruntify");
       await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
         "data-active",

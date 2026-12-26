@@ -43,13 +43,13 @@
   }
 }
 
-@keyframes bpDash {
+@keyframes edge-march {
   to {
     stroke-dashoffset: -220;
   }
 }
 
-@keyframes bpPulse {
+@keyframes core-pulse {
   0% {
     transform: scale(1);
     opacity: 0.7;
@@ -96,7 +96,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-node][data-kind="core"] [data-dot]::after {
-      animation: bpPulse 2.6s ease-out infinite;
+      animation: core-pulse 2.6s ease-out infinite;
     }
   }
 

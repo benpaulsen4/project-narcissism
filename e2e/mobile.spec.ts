@@ -15,10 +15,10 @@ test.describe("mobile map", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator("#bpGM")).toBeVisible();
-    await expect(page.locator("#bpG")).toBeHidden();
+    await expect(page.locator('[data-map="mobile"]')).toBeVisible();
+    await expect(page.locator('[data-map="desktop"]')).toBeHidden();
 
-    const box = await page.locator("#bpGM").boundingBox();
+    const box = await page.locator('[data-map="mobile"]').boundingBox();
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThan(50);
     expect(box!.height).toBeGreaterThan(50);
@@ -26,7 +26,7 @@ test.describe("mobile map", () => {
 
   test("mobile starts fitted at scale(0.82)", async ({ page }) => {
     await page.goto("/");
-    const inner = page.locator("#bpGMinner");
+    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
     const transform = await inner.evaluate(
       (el) => getComputedStyle(el).transform,
     );
@@ -35,7 +35,7 @@ test.describe("mobile map", () => {
 
   test("zoom controls change the map transform", async ({ page }) => {
     await page.goto("/");
-    const inner = page.locator("#bpGMinner");
+    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
 
     const before = await inner.evaluate((el) => getComputedStyle(el).transform);
     await page.locator('[data-zoom="in"]').click();
@@ -51,7 +51,7 @@ test.describe("mobile map", () => {
     page,
   }) => {
     await page.goto("/");
-    const inner = page.locator("#bpGMinner");
+    const inner = page.locator('[data-map="mobile"] [data-map-inner]');
 
     const start = scaleOf(
       await inner.evaluate((el) => getComputedStyle(el).transform),
@@ -98,7 +98,7 @@ test.describe("mobile map", () => {
 
   test("tapping a node opens its panel", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await expect(page).toHaveURL("/gruntify");
     await expect(page.locator('[data-panel="gruntify"]')).toHaveAttribute(
       "data-active",
@@ -118,7 +118,7 @@ test.describe("mobile map", () => {
       page,
     }) => {
       await page.goto("/");
-      const box = (await page.locator("#bpGM").boundingBox())!;
+      const box = (await page.locator('[data-map="mobile"]').boundingBox())!;
       const cx = box.x + box.width / 2;
       const cy = box.y + box.height / 2;
 
@@ -131,7 +131,7 @@ test.describe("mobile map", () => {
       await page.mouse.up();
 
       const inset = await page.evaluate(() => {
-        const host = document.querySelector("#bpGM")!;
+        const host = document.querySelector('[data-map="mobile"]')!;
         const h = host.getBoundingClientRect();
         const chips = [
           ...host.querySelectorAll("[data-map-inner] [data-node]"),
@@ -171,7 +171,7 @@ test.describe("mobile map", () => {
 
   test("dragging the map does not open a node", async ({ page }) => {
     await page.goto("/");
-    const node = page.locator("#bpGM [data-node='deckos']");
+    const node = page.locator('[data-map="mobile"] [data-node="deckos"]');
     const box = (await node.boundingBox())!;
 
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -243,7 +243,7 @@ test.describe("the tap prompt", () => {
       timeout: 10_000,
     });
 
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await expect(page.locator("[data-hint-tap]")).toBeHidden();
 
     await page.locator("[data-sheet-close]").tap();
@@ -254,7 +254,7 @@ test.describe("the tap prompt", () => {
 
   test("a reload arms the prompt again", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await page.locator("[data-sheet-close]").tap();
     await expect(page.locator("[data-hint-tap]")).toBeHidden();
 

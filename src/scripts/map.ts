@@ -1,3 +1,5 @@
+import { CORE_ID, pathFor } from "../lib/graph";
+
 const PANEL_SELECTOR = "[data-panel]";
 const NODE_SELECTOR = "[data-node]";
 const EDGE_SELECTOR = "[data-edge]";
@@ -12,14 +14,14 @@ interface View {
 
 function urlFor(view: View, narrow: boolean): string {
   if (!view.open) return "/";
-  if (view.id !== "ben") return `/${view.id}`;
-  return narrow ? "/#ben" : "/";
+  if (narrow && view.id === CORE_ID) return `/#${CORE_ID}`;
+  return pathFor(view.id);
 }
 
 function viewFor(url: { pathname: string; hash: string }): View {
   const path = url.pathname.replace(/\/+$/, "");
   if (path !== "") return { id: path.slice(1), open: true };
-  return { id: "ben", open: url.hash === "#ben" };
+  return { id: CORE_ID, open: url.hash === `#${CORE_ID}` };
 }
 
 function narrowQuery(): MediaQueryList {
@@ -86,7 +88,7 @@ export function initMap(): void {
     sheet?.toggleAttribute("data-open", view.open);
 
     if (push) history.pushState(view, "", urlFor(view, narrow.matches));
-    trace(view.id === "ben" ? null : view.id);
+    trace(view.id === CORE_ID ? null : view.id);
   };
 
   const open = (id: string, from: HTMLElement | null) => {
@@ -99,7 +101,7 @@ export function initMap(): void {
   };
 
   const close = () => {
-    select({ id: "ben", open: false }, { push: true });
+    select({ id: CORE_ID, open: false }, { push: true });
     opener?.focus({ preventScroll: true });
     opener = null;
   };
@@ -149,7 +151,7 @@ export function initMap(): void {
     }
 
     event.preventDefault();
-    open(node.dataset.node ?? "ben", node);
+    open(node.dataset.node ?? CORE_ID, node);
   };
 
   const onEnter = (event: PointerEvent) => {
@@ -157,7 +159,7 @@ export function initMap(): void {
       NODE_SELECTOR,
     );
     if (!node || event.pointerType !== "mouse") return;
-    trace(node.dataset.node === "ben" ? null : (node.dataset.node ?? null));
+    trace(node.dataset.node === CORE_ID ? null : (node.dataset.node ?? null));
   };
 
   const onLeave = (event: PointerEvent) => {
@@ -171,7 +173,7 @@ export function initMap(): void {
     const related = event.relatedTarget as Element | null;
     if (related && node.contains(related)) return;
 
-    trace(current.id === "ben" ? null : current.id);
+    trace(current.id === CORE_ID ? null : current.id);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

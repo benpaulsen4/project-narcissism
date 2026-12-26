@@ -17,7 +17,7 @@ test.describe("mobile reading sheet", () => {
     await page.setViewportSize({ width: 393, height: 659 });
     await page.goto("/");
 
-    const map = (await page.locator("#bpGM").boundingBox())!;
+    const map = (await page.locator('[data-map="mobile"]').boundingBox())!;
     const header = (await page.locator("header").boundingBox())!;
     expect(map.height).toBeGreaterThan(500);
     expect(map.y + map.height).toBeGreaterThan(659 - 2);
@@ -30,7 +30,7 @@ test.describe("mobile reading sheet", () => {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.goto("/");
 
-    const map = (await page.locator("#bpGM").boundingBox())!;
+    const map = (await page.locator('[data-map="mobile"]').boundingBox())!;
     expect(map.height).toBeGreaterThan(250);
     expect(map.y + map.height).toBeGreaterThan(390 - 2);
   });
@@ -43,7 +43,7 @@ test.describe("mobile reading sheet", () => {
 
   test("tapping a node chip opens the sheet on that node", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
 
     await expect(page).toHaveURL("/gruntify");
     await expect(page.locator("[data-sheet]")).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("mobile reading sheet", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await page.locator("[data-sheet-close]").tap();
     await expect(page).toHaveURL("/");
 
@@ -96,7 +96,7 @@ test.describe("mobile reading sheet", () => {
 
   test("the core node opens at /#ben", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='ben']").tap();
+    await page.locator('[data-map="mobile"] [data-node="ben"]').tap();
 
     await expect(page).toHaveURL("/#ben");
     await expect(page.locator("[data-sheet]")).toBeVisible();
@@ -116,7 +116,7 @@ test.describe("mobile reading sheet", () => {
 
   test("back from /#ben closes the sheet", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='ben']").tap();
+    await page.locator('[data-map="mobile"] [data-node="ben"]').tap();
     await expect(page.locator("[data-sheet]")).toBeVisible();
 
     await page.goBack();
@@ -148,7 +148,7 @@ test.describe("mobile reading sheet", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await expect(page.locator("[data-sheet-close]")).toBeFocused();
   });
 
@@ -156,9 +156,11 @@ test.describe("mobile reading sheet", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.locator("#bpGM [data-node='gruntify']").tap();
+    await page.locator('[data-map="mobile"] [data-node="gruntify"]').tap();
     await page.locator("[data-sheet-close]").tap();
-    await expect(page.locator("#bpGM [data-node='gruntify']")).toBeFocused();
+    await expect(
+      page.locator('[data-map="mobile"] [data-node="gruntify"]'),
+    ).toBeFocused();
   });
 
   test("opening another node from an open sheet swaps the panel", async ({
@@ -166,7 +168,7 @@ test.describe("mobile reading sheet", () => {
   }) => {
     await page.goto("/gruntify");
     await page.locator("[data-sheet-close]").tap();
-    await page.locator("#bpGM [data-node='deckos']").tap();
+    await page.locator('[data-map="mobile"] [data-node="deckos"]').tap();
 
     await expect(page).toHaveURL("/deckos");
     await expect(page.locator('[data-panel="deckos"]')).toHaveAttribute(
@@ -200,7 +202,7 @@ test.describe("desktop panel is untouched by the sheet", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/gruntify");
 
-    const map = (await page.locator("#bpG").boundingBox())!;
+    const map = (await page.locator('[data-map="desktop"]').boundingBox())!;
     const surface = (await page.locator("[data-sheet-surface]").boundingBox())!;
     expect(surface.x).toBeGreaterThanOrEqual(map.x + map.width - 1);
     expect(surface.y).toBeLessThan(map.y + 2);
@@ -210,7 +212,7 @@ test.describe("desktop panel is untouched by the sheet", () => {
     page,
   }) => {
     await page.goto("/gruntify");
-    await page.locator("#bpG [data-node='ben']").click();
+    await page.locator('[data-map="desktop"] [data-node="ben"]').click();
     await expect(page).toHaveURL("/");
   });
 });

@@ -1,4 +1,15 @@
-export type NodeKind = "core" | "capability" | "project" | "job" | "education";
+/** Display order, used for the map, the panels and "wired to" lists. */
+export const KINDS = [
+  "core",
+  "capability",
+  "job",
+  "project",
+  "education",
+] as const;
+export type NodeKind = (typeof KINDS)[number];
+
+export const CORE_ID = "ben";
+export const pathFor = (id: string) => (id === CORE_ID ? "/" : `/${id}`);
 
 export type GraphNode = {
   id: string;
@@ -10,13 +21,9 @@ export type GraphNode = {
 
 export type Edge = { a: string; b: string };
 
-const KIND_ORDER: NodeKind[] = [
-  "capability",
-  "job",
-  "project",
-  "education",
-  "core",
-];
+type Ordered = Pick<GraphNode, "kind" | "order">;
+export const compareNodes = (a: Ordered, b: Ordered) =>
+  KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.order - b.order;
 
 export function edgeKey(e: Edge): string {
   return `${e.a} ${e.b}`;
@@ -29,7 +36,7 @@ export function buildEdges(nodes: GraphNode[]): Edge[] {
   for (const node of nodes) {
     for (const target of node.wiredTo) {
       const [a, b] = [node.id, target].sort();
-      const key = `${a} ${b}`;
+      const key = edgeKey({ a, b });
       if (seen.has(key)) continue;
       seen.add(key);
       edges.push({ a: node.id, b: target });
@@ -62,11 +69,7 @@ export function wiredToLabel(nodes: GraphNode[], id: string): string {
 
   return listed
     .slice()
-    .sort(
-      (x, y) =>
-        KIND_ORDER.indexOf(x.kind) - KIND_ORDER.indexOf(y.kind) ||
-        x.order - y.order,
-    )
+    .sort(compareNodes)
     .map((n) => n.label)
     .join(" · ");
 }

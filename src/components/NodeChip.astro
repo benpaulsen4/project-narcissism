@@ -1,6 +1,8 @@
 ---
 import { posFor, type MapVariant, type SiteNode } from "../lib/nodes";
-import { statusWord } from "../lib/dates";
+import { statusLine } from "../lib/dates";
+import { CORE_ID, pathFor } from "../lib/graph";
+import { KIND_STYLE } from "../lib/kinds";
 
 interface Props {
   node: SiteNode;
@@ -10,18 +12,9 @@ interface Props {
 
 const { node, variant, active } = Astro.props;
 const mobile = variant === "mobile";
-const status = statusWord();
 const pos = posFor(node, variant);
 // "/" means "sheet closed" on mobile, so the core chip links to /#ben there.
-const href = node.id === "ben" ? (mobile ? "/#ben" : "/") : `/${node.id}`;
-
-const dotClass = {
-  core: "bg-accent",
-  capability: "bg-cap",
-  project: "bg-accent",
-  job: "bg-job",
-  education: "bg-edu",
-}[node.kind];
+const href = mobile && node.id === CORE_ID ? `/#${CORE_ID}` : pathFor(node.id);
 
 const box = mobile
   ? {
@@ -47,14 +40,18 @@ const box = mobile
   data-node={node.id}
   data-kind={node.kind}
   data-active={active ? "" : null}
-  class="group bg-chip/96 data-active:border-accent data-[kind=core]:border-accent/50 data-[kind=core]:bg-chip absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-white/13 no-underline transition-[transform,border-color,opacity] duration-300 hover:scale-105 data-dimmed:opacity-32"
+  class="group bg-chip/96 data-active:border-accent data-[kind=core]:border-accent/50 data-[kind=core]:bg-chip absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-white/13 no-underline transition-[transform,border-color,opacity] duration-300 hover:scale-105"
   class:list={[box.root]}
   style={`left:${pos.x * 100}%;top:${pos.y * 100}%`}
 >
   <span class="flex items-center" class:list={[box.row]}>
     <span
       data-dot
-      class:list={["block shrink-0 rounded-full", dotClass, box.dot]}
+      class:list={[
+        "block shrink-0 rounded-full",
+        KIND_STYLE[node.kind].dot,
+        box.dot,
+      ]}
     ></span>
     <span
       class="font-display font-semibold tracking-tight"
@@ -69,7 +66,7 @@ const box = mobile
       class="text-ink/45 block font-mono"
       class:list={[box.status]}
     >
-      {mobile ? `currently ${status}` : `brisbane · currently ${status}`}
+      {statusLine(mobile)}
     </span>
   ) : (
     <span

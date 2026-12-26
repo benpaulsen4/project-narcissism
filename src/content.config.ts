@@ -1,13 +1,14 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { KINDS } from "./lib/graph";
 
 const nodes = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/nodes" }),
   schema: ({ image }) =>
     z.object({
       label: z.string(),
-      kind: z.enum(["core", "capability", "project", "job", "education"]),
+      kind: z.enum(KINDS),
       order: z.number(),
       meta: z.string(),
       eyebrow: z.string(),

@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { assertGraphIntegrity } from "./graph";
+import { assertGraphIntegrity, compareNodes } from "./graph";
 
 export async function loadNodes() {
   const entries = await getCollection("nodes");
@@ -10,16 +10,7 @@ export async function loadNodes() {
     entry,
   }));
 
-  const KIND_RANK = {
-    core: 0,
-    capability: 1,
-    job: 2,
-    project: 3,
-    education: 4,
-  };
-  nodes.sort(
-    (a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.order - b.order,
-  );
+  nodes.sort(compareNodes);
 
   assertGraphIntegrity(nodes);
   return nodes;

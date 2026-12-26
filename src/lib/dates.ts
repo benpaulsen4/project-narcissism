@@ -42,3 +42,6 @@ export function statusWord(now: Date = new Date()): string {
   if (hour >= 22) return "fiddling with the homelab";
   return "projecting";
 }
+
+export const statusLine = (short: boolean, now?: Date) =>
+  `${short ? "" : "brisbane · "}currently ${statusWord(now)}`;

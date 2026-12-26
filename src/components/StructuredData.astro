@@ -1,4 +1,5 @@
 ---
+import { CORE_ID, pathFor } from "../lib/graph";
 import type { SiteNode } from "../lib/nodes";
 
 interface Props {
@@ -9,13 +10,18 @@ interface Props {
 const { nodes, activeId } = Astro.props;
 const site = Astro.site!.origin;
 
-const personId = `${site}/#ben`;
-const urlFor = (id: string) => (id === "ben" ? `${site}/` : `${site}/${id}`);
+const personId = `${site}/#${CORE_ID}`;
+const urlFor = (id: string) => `${site}${pathFor(id)}`;
 
 const projects = nodes.filter((n) => n.kind === "project");
 const capabilities = nodes.filter((n) => n.kind === "capability");
 const job = nodes.find((n) => n.kind === "job");
 const education = nodes.find((n) => n.kind === "education");
+
+const hrefs = nodes
+  .find((n) => n.id === CORE_ID)!
+  .links.flatMap(({ href }) => (href ? [href] : []));
+const isEmail = (href: string) => href.startsWith("mailto:");
 
 const graph: Record<string, unknown>[] = [
   {
@@ -23,8 +29,8 @@ const graph: Record<string, unknown>[] = [
     "@id": personId,
     name: "Ben Paulsen",
     jobTitle: "Software Developer",
-    url: `${site}/`,
-    email: "mailto:ben.paulsen4@gmail.com",
+    url: urlFor(CORE_ID),
+    email: hrefs.find(isEmail),
     address: {
       "@type": "PostalAddress",
       addressLocality: "Brisbane",
@@ -32,10 +38,7 @@ const graph: Record<string, unknown>[] = [
       addressCountry: "AU",
     },
     knowsAbout: capabilities.map((c) => c.label),
-    sameAs: [
-      "https://github.com/benpaulsen4",
-      "https://www.linkedin.com/in/ben-paulsen-26979b237/",
-    ],
+    sameAs: hrefs.filter((href) => !isEmail(href)).sort(),
     ...(job ? { worksFor: { "@type": "Organization", name: job.label } } : {}),
     ...(education
       ? {

@@ -24,8 +24,7 @@ const VH = 1000;
 ---
 
 <div
-  id={mobile ? "bpGM" : "bpG"}
-  data-map
+  data-map={variant}
   class="relative overflow-hidden bg-[radial-gradient(rgba(255,255,255,.05)_1px,transparent_1px)]"
   class:list={[
     mobile
@@ -34,7 +33,6 @@ const VH = 1000;
   ]}
 >
   <div
-    id={mobile ? "bpGMinner" : undefined}
     data-map-inner
     class="absolute inset-0 origin-center"
     style={mobile ? `transform:scale(${FIT_SCALE})` : undefined}
@@ -48,7 +46,7 @@ const VH = 1000;
       <g
         fill="none"
         stroke="currentColor"
-        class="text-ink/20 [stroke-dasharray:5_7] motion-safe:[animation:bpDash_24s_linear_infinite]"
+        class="text-ink/20 [stroke-dasharray:5_7] motion-safe:[animation:edge-march_24s_linear_infinite]"
         stroke-width={mobile ? 1.1 : 1.3}
       >
         {edges.map((e) => {

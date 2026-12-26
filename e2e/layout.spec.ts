@@ -7,7 +7,7 @@ test.describe("map spacing", () => {
 
   async function furnitureCollisions(page: import("@playwright/test").Page) {
     return page.evaluate(() => {
-      const map = document.querySelector("#bpG")!;
+      const map = document.querySelector('[data-map="desktop"]')!;
       const inner = map.querySelector("[data-map-inner]")!;
       const chips = [...inner.querySelectorAll("[data-node]")].map((el) => ({
         id: (el as HTMLElement).dataset.node!,
@@ -85,7 +85,8 @@ test.describe("map spacing", () => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
 
-      const mapId = label === "desktop" ? "#bpG" : "#bpGM";
+      const mapId =
+        label === "desktop" ? '[data-map="desktop"]' : '[data-map="mobile"]';
       const chip = page.locator(`${mapId} [data-node="ben"]`);
 
       const status = chip.locator("[data-status]");
@@ -136,7 +137,7 @@ test.describe("map spacing", () => {
           }
           return out;
         },
-        label === "desktop" ? "#bpG" : "#bpGM",
+        label === "desktop" ? '[data-map="desktop"]' : '[data-map="mobile"]',
       );
 
       expect(wrapped, `chip meta lines wrapping (${label})`).toEqual([]);
@@ -172,7 +173,7 @@ test.describe("map spacing", () => {
             y: top + ringH / 2 - dotH / 2,
           };
         },
-        label === "desktop" ? "#bpG" : "#bpGM",
+        label === "desktop" ? '[data-map="desktop"]' : '[data-map="mobile"]',
       );
 
       expect(offset.ringW, "pulse ring is rendered").toBeGreaterThan(0);
@@ -256,9 +257,13 @@ test.describe("the mobile map's legend", () => {
       await page.goto("/");
 
       const measured = await page.evaluate(() => {
-        const mapEl = document.querySelector("#bpGM");
-        const legendEl = document.querySelector("#bpGM [data-legend]");
-        const zoomEl = document.querySelector("#bpGM [data-zoom-controls]");
+        const mapEl = document.querySelector('[data-map="mobile"]');
+        const legendEl = document.querySelector(
+          '[data-map="mobile"] [data-legend]',
+        );
+        const zoomEl = document.querySelector(
+          '[data-map="mobile"] [data-zoom-controls]',
+        );
         if (!mapEl || !legendEl || !zoomEl) return null;
 
         const map = mapEl.getBoundingClientRect();

@@ -140,10 +140,9 @@ test.describe("the reading sheet without JavaScript", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator('#bpGM [data-node="ben"]')).toHaveAttribute(
-      "href",
-      "/#ben",
-    );
+    await expect(
+      page.locator('[data-map="mobile"] [data-node="ben"]'),
+    ).toHaveAttribute("href", "/#ben");
   });
 
   test("the close control is a real link back to the map", async ({ page }) => {

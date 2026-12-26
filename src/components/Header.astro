@@ -1,18 +1,22 @@
 ---
-const links = [
-  { label: "email", href: "mailto:ben.paulsen4@gmail.com" },
-  { label: "github", href: "https://github.com/benpaulsen4" },
-  {
-    label: "linkedin",
-    href: "https://www.linkedin.com/in/ben-paulsen-26979b237/",
-  },
-];
+import { CORE_ID, pathFor } from "../lib/graph";
+import type { SiteNode } from "../lib/nodes";
+
+interface Props {
+  links: SiteNode["links"];
+}
+
+const links = Astro.props.links
+  .flatMap(({ label, href }) =>
+    href ? [{ href, label: href.startsWith("mailto:") ? "email" : label }] : [],
+  )
+  .sort((a, b) => a.label.localeCompare(b.label));
 ---
 
 <header class="flex h-16 flex-none items-center justify-between gap-4 border-b border-white/7 px-7 max-md:h-14 max-md:px-5">
   <div class="flex items-center gap-3.5">
     <a
-      href="/"
+      href={pathFor(CORE_ID)}
       class="font-display text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap no-underline"
     >
       ben.paulsen

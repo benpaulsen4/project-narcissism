@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { CORE_ID, pathFor } from "../lib/graph";
 ---
 
 <Base title="Not found — Ben Paulsen" description="That page does not exist.">
@@ -12,7 +13,7 @@ import Base from "../layouts/Base.astro";
       Nothing is wired to this address.
     </h1>
     <a
-      href="/"
+      href={pathFor(CORE_ID)}
       class="bg-accent text-canvas mt-2 rounded-full px-[17px] py-2.5 font-mono text-[12px] font-medium no-underline"
     >
       back to the map

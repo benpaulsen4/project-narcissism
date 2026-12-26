@@ -4,6 +4,7 @@ import {
   buildEdges,
   edgeKey,
   neighbourIds,
+  pathFor,
   wiredToLabel,
   type GraphNode,
 } from "../src/lib/graph";
@@ -98,6 +99,13 @@ describe("buildEdges", () => {
       { id: "b", label: "B", kind: "capability", order: 1, wiredTo: ["a"] },
     ];
     expect(buildEdges(both)).toHaveLength(1);
+  });
+});
+
+describe("pathFor", () => {
+  it("gives the core node the root path", () => {
+    expect(pathFor("ben")).toBe("/");
+    expect(pathFor("qut")).toBe("/qut");
   });
 });
 
