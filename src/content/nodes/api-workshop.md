@@ -17,8 +17,10 @@ links:
     }
   - { label: GitHub, href: "https://github.com/benpaulsen4/api-workshop" }
 seo:
-  title: API Workshop — Ben Paulsen
-  description: A local-first JSON Schema editor, free and open source, built the way a working developer would want it. Angular, RxDB, Railway.
+  title: "API Workshop | Ben Paulsen"
+  description: "API Workshop is a free, open source JSON Schema editor that stores your data locally."
 ---
 
-I needed an OpenAPI definition one afternoon and found every tool either terrible or expensive. This is the first slice of the answer: a local-first JSON Schema editor, free and open source, built the way a working developer would want it.
+One day at work I needed to quickly throw together an OpenAPI definition for a customer, and was appalled to discover how terrible (or expensive) all of the tooling was.
+
+So I set out to build a full OpenAPI designer that's free, open source and designed by a modern-day developer. That's a lofty goal though, so to start with I've built just one portion of it: a JSON Schema editor that stores your data locally.

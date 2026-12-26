@@ -7,10 +7,10 @@ pos: { x: 0.5, y: 0.70 }
 posMobile: { x: 0.5, y: 0.70 }
 tags: [Azure, Bicep / ARM, GitHub Actions, Azure Pipelines, Docker, Linux]
 seo:
-  title: Platform — Ben Paulsen
-  description: Infrastructure as code and pipeline work across Azure and GitHub. Bicep, Terraform, GitHub Actions, Docker and Linux.
+  title: "Platform | Ben Paulsen"
+  description: "Ben's platform work: Azure, Bicep and CI/CD at Gruntify, and a Linux and Docker homelab."
 ---
 
-Years of infrastructure as code and pipeline work across the Azure and GitHub ecosystems: Bicep and Terraform for environments, GitHub Actions and Azure Pipelines for build, test and release, secrets and identity handled properly, and multi-tenant deploys that survive being repeated. I own this end to end at work, from the resource definitions to the release gates.
+Gruntify is deployed on Azure. I write the infrastructure in Bicep, and use GitHub Actions and Azure Pipelines to build and release it.
 
-At home it is plain Linux boxes and Docker. Deploys should be boring and logs should tell the truth; most of DeckOS exists because I wanted that on my own hardware too.
+At home I run a homelab on plain Linux and Docker. That's where DeckOS came from, and it's what I'm fiddling with if this site says so.

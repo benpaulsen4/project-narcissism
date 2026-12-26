@@ -12,8 +12,10 @@ stack: TS, React, Hono, Docker
 links:
   - { label: GitHub, href: "https://github.com/benpaulsen4/deck-os" }
 seo:
-  title: DeckOS — Ben Paulsen
-  description: Homelab management that leaves Docker visible. Raw compose files with templates and remote hosts, on a stock Ubuntu box. TypeScript, React, Hono.
+  title: "DeckOS | Ben Paulsen"
+  description: "DeckOS manages a homelab with plain Docker Compose files, templates and remote management, on a stock Ubuntu Server install."
 ---
 
-Homelab management that leaves Docker visible. All the power of raw compose files with the convenience of templates and remote hosts: no proprietary config, no whole-OS install, drops onto a stock Ubuntu box.
+I've used homelab management apps like CasaOS in the past, but I wanted something with all the power of raw Docker Compose files and the convenience of templates and remote management.
+
+I don't need anything as complete as TrueNAS, or with nearly as many dials as Portainer. DeckOS is a clean, well-rounded solution that skips the proprietary configuration and plugs right in to a stock Ubuntu Server install.

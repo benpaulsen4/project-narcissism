@@ -13,10 +13,14 @@ links:
     }
   - { label: GitHub, href: "https://github.com/benpaulsen4" }
 seo:
-  title: Ben Paulsen — Software Developer, Brisbane
-  description: Software developer in Brisbane, Australia. Platform lead at Gruntify, building with .NET, Angular, React and Azure. Explore my work as a system map.
+  title: "Ben Paulsen | Software developer in Brisbane"
+  description: "Software developer in Brisbane, Australia. Platform Lead at Gruntify, working with .NET, Angular and Azure, with a few side projects to look through."
 ---
 
-Far enough in to have opinions, with a computer science degree and a business one that I end up using in the same meeting. I build the parts of a system other people have to live in: ideally boring to maintain, and genuinely good to use.
+Hi! My name is Ben, and I've loved anything technology-related since I was a kid.
 
-Platform lead at Gruntify by day, building homelab and TV-tracking tools by night. Everything on this map is wired to something I have actually shipped, so start anywhere.
+I'm currently the Platform Lead at Gruntify, a small GIS startup that makes a work management product for companies dealing with field work and asset management. I work across our .NET API and Angular web front end, and I look after the support team too.
+
+On the side I often dabble in projects, both to keep me entertained and to learn something new. The last version of this site told you to stay tuned for the day I had enough time to rewrite it in Astro. This is that day!
+
+I'm open to my next role. It needs to be a technical one, though I'd happily take on some product or sales work alongside it.

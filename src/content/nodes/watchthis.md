@@ -17,8 +17,10 @@ links:
     }
   - { label: GitHub, href: "https://github.com/benpaulsen4/watch-this" }
 seo:
-  title: WatchThis — Ben Paulsen
-  description: A TV and film tracker built around the people you watch with. TMDB data, shared lists and in-sync watch history. Next.js, Drizzle, Postgres.
+  title: "WatchThis | Ben Paulsen"
+  description: "WatchThis is a TV and movie tracking app for people who watch things together. Track history, share lists and stay in sync."
 ---
 
-A TV and film tracker built around the people you watch with. TMDB data underneath, shared lists and in-sync watch history on top, so collaboration is the premise rather than a bolt-on. I watch most things with my partner, and nothing out there was built for that.
+My take on a TV and movie tracking app. It uses the excellent TMDB database, and lets you track your watch history, organise content into lists and stay in sync with friends.
+
+I've tried plenty of other apps like this, but I've never seen one that enables quite as much collaboration. Perfect for people like me who watch 80% of movies and shows with their partner or friends!

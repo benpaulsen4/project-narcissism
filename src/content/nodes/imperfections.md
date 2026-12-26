@@ -17,8 +17,10 @@ links:
     }
   - { label: GitHub, href: "https://github.com/benpaulsen4/Imperfections" }
 seo:
-  title: Imperfections — Ben Paulsen
-  description: A party game built over a hackathon weekend — the 1980s board game Heartthrob rebuilt with a modern pop-culture deck. Angular, Railway, Caddy.
+  title: "Imperfections | Ben Paulsen"
+  description: "Imperfections recreates the 1980s board game Heartthrob with a modern pop culture twist. Built in two days."
 ---
 
-A party game built over a hackathon weekend: the 1980s board game Heartthrob, rebuilt with a modern pop-culture deck. Two days from idea to something people could actually play in a room together, lightweight and cloud-portable, served by Caddy.
+Built in two days as a hackathon-style challenge, this simple game recreates the 1980s board game Heartthrob with a modern pop culture twist.
+
+I really enjoyed putting this one together in a lightweight, cloud-portable style with Caddy - a bit of a departure from my usual Azure-focused work.
