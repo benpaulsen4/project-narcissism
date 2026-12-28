@@ -62,6 +62,9 @@ export function initMap(): void {
   const select = (view: View, { push }: { push: boolean }) => {
     current = view;
 
+    // Before the panels: resetting scrollTop below applies styles straight away.
+    sheet?.toggleAttribute("data-open", view.open);
+
     for (const panel of panels) {
       const on = panel.dataset.panel === view.id;
       panel.toggleAttribute("data-active", on);
@@ -79,7 +82,6 @@ export function initMap(): void {
       else node.removeAttribute("aria-current");
     }
 
-    sheet?.toggleAttribute("data-open", view.open);
     syncInert();
 
     const url = urlFor(view, narrow.matches);

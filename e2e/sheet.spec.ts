@@ -58,6 +58,21 @@ test.describe("mobile reading sheet", { tag: "@mobile" }, () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("a closing sheet keeps showing the node it was opened on", async ({
+    page,
+  }) => {
+    await page.goto("/gruntify");
+    const opacities = await page.evaluate(async () => {
+      const opacity = (id: string) =>
+        getComputedStyle(document.querySelector(`[data-panel="${id}"]`)!)
+          .opacity;
+      document.querySelector<HTMLElement>("[data-sheet-close]")!.click();
+      await new Promise(requestAnimationFrame);
+      return { gruntify: opacity("gruntify"), ben: opacity("ben") };
+    });
+    expect(opacities).toEqual({ gruntify: "1", ben: "0" });
+  });
+
   test("tapping the space above the sheet closes it", async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 659 });
     await page.goto("/gruntify");
