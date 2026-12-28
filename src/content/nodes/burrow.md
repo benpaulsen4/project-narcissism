@@ -16,6 +16,6 @@ seo:
   description: "Burrow is a notes app for GNOME that keeps your notes as plain Markdown files and works with Obsidian vaults."
 ---
 
-I like the idea of tools like Obsidian and Notion, but I wanted something open source. I'm also a Linux user these days and a big fan of the GTK/libadwaita aesthetic, so I thought I'd give this a try as my first big GTK app.
+I have long liked the idea of apps like Obsidian and Notion, but I wanted something open source. I am aware that there are already options that fit those criteria, but as a Linux desktop user and a big fan of the Adwaita aesthetic, I wanted to make one that feels at home on a GNOME desktop. That's where Burrow comes in.
 
-Burrow keeps everything in plain Markdown files, opens Obsidian vaults as they are, and renders your formatting as you type. I plan to keep adding features, like support for Obsidian's Bases and maybe even a graph view.
+Burrow keeps everything in plain Markdown files, opens Obsidian vaults as they are, and renders your formatting as you type (my preferred approach compared to editors that separate a rendered and unrendered view). I plan to keep adding features, like support for Obsidian's Bases and maybe even a graph view in the future.
