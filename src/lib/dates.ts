@@ -7,7 +7,7 @@ export const STATUS_WORDS = [
   "waking up",
   "working",
   "cooking",
-  "projecting",
+  "project-ing",
   "relaxing",
   "fiddling with the homelab",
 ] as const;
@@ -49,9 +49,9 @@ export function statusWord(now: Date = new Date()): StatusWord {
   if (hour < 8) return "waking up";
   if (weekday && hour < 17) return "working";
   if (hour >= 17 && hour < 19) return "cooking";
-  if (hour >= 19 && hour < 22) return weekday ? "projecting" : "relaxing";
+  if (hour >= 19 && hour < 22) return weekday ? "project-ing" : "relaxing";
   if (hour >= 22) return "fiddling with the homelab";
-  return "projecting";
+  return "project-ing";
 }
 
 export const statusLine = (short: boolean, now?: Date) =>

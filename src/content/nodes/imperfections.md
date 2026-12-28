@@ -8,7 +8,7 @@ pos: { x: 0.330, y: 0.86 }
 posMobile: { x: 0.305, y: 1 }
 wiredTo: [frontend]
 screenshot: ../../assets/projects/imperfections.png
-stack: TS, Angular, Railway, Caddy
+tags: [TS, Angular, Railway, Caddy]
 links:
   - {
       label: Play now,
@@ -20,6 +20,8 @@ seo:
   title: "Imperfections | Ben Paulsen"
   description: "Imperfections recreates the 1980s board game Heartthrob with a modern pop culture twist. Built in two days."
 ---
+
+> TO BE REMOVED
 
 Built in two days as a hackathon-style challenge, this simple game recreates the 1980s board game Heartthrob with a modern pop culture twist.
 
