@@ -14,7 +14,6 @@ const { title, description, canonicalPath, ogImage } = Astro.props;
 const site = Astro.site!;
 const canonical = canonicalPath ? new URL(canonicalPath, site).href : undefined;
 const og = new URL(ogImage ?? `/og/${CORE_ID}.png`, site).href;
-const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -47,13 +46,10 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
   </head>
   <body class="bg-canvas text-ink font-display">
     <slot />
-    {beacon && (
-      <script
-        is:inline
-        type="module"
-        src="https://static.cloudflareinsights.com/beacon.min.js"
-        data-cf-beacon={JSON.stringify({ token: beacon })}
-      />
-    )}
+    {/* The package's Astro component would miss nodes opened without a page load. */}
+    {process.env.VERCEL && <script>
+      import { inject } from "@vercel/analytics";
+      inject();
+    </script>}
   </body>
 </html>
