@@ -14,6 +14,23 @@ for (const [path, id] of ROUTES) {
   });
 }
 
+test("only links to other sites open in a new tab", async ({ page }) => {
+  await page.goto("/");
+  const links = await page.locator("a[href]").evaluateAll((els) =>
+    els.map((el) => ({
+      href: el.getAttribute("href")!,
+      target: el.getAttribute("target"),
+    })),
+  );
+  const isExternal = ({ href }: { href: string }) => href.startsWith("http");
+
+  const markdownLink = page.locator(".prose-panel a[href^=http]").first();
+  await expect(markdownLink).toHaveAttribute("target", "_blank");
+  expect(links.filter(isExternal).length).toBeGreaterThan(3);
+  for (const link of links)
+    expect(link.target, link.href).toBe(isExternal(link) ? "_blank" : null);
+});
+
 test("every route serves exactly one h1, on its own panel", async ({
   page,
 }) => {

@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import { Image } from "astro:assets";
 import { wiredToLabel } from "../lib/graph";
+import { newTab } from "../lib/links";
 import type { SiteNode } from "../lib/nodes";
 
 interface Props {
@@ -75,6 +76,7 @@ const Heading = active ? "h1" : "h2";
       {node.links.map((link) => (
         <a
           href={link.href}
+          {...newTab(link.href)}
           class="rounded-full border px-[17px] py-2.5 no-underline"
           class:list={[
             link.accent

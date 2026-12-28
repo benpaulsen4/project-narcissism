@@ -1,5 +1,6 @@
 ---
 import { CORE_ID, pathFor } from "../lib/graph";
+import { newTab } from "../lib/links";
 import type { SiteNode } from "../lib/nodes";
 
 interface Props {
@@ -36,7 +37,11 @@ const links = Astro.props.links.map(({ label, href }) => ({
       aria-label="Contact"
     >
       {links.map((link) => (
-        <a href={link.href} class="text-muted underline underline-offset-[3px]">
+        <a
+          href={link.href}
+          {...newTab(link.href)}
+          class="text-muted underline underline-offset-[3px]"
+        >
           {link.label}
         </a>
       ))}
