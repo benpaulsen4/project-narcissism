@@ -25,4 +25,4 @@ My take on a TV and movie tracking app. It uses the excellent TMDB database, and
 
 I've tried plenty of other apps like this, but I've never seen one that enables quite as much collaboration. Perfect for people like me who watch 80% of movies and shows with their partner or friends!
 
-This project is one I consider to be never ending: there are truly endless possibilities for new features, and every few months I hop back in to build another set. A Spotify Wrapped equivalent, JustWatch integration, and a rudimentary recommendations system are just a few examples of recent additions.
+This project is one I consider to be never-ending: there are truly endless possibilities for new features, and every few months I hop back in to build another set. A Spotify Wrapped equivalent, JustWatch integration, and a rudimentary recommendations system are just a few examples of recent additions.

@@ -15,4 +15,4 @@ Gruntify is deployed on Azure. I write the infrastructure in Bicep, and use GitH
 
 I also have experience with neoclouds like Vercel (where this is deployed), Cloudflare, and Railway. I have used AWS before in a limited scope, but given that most of the same concepts apply across large cloud vendors, I'm confident I could pick it up in earnest quite quickly.
 
-At home I run a homelab on plain Linux and Docker - that's where the need for DeckOS came from. I could probably use TrueNAS or another pre-built solution, but as a tinkerer at heart there is something irresistable about direct control.
+At home I run a homelab on plain Linux and Docker - that's where the need for DeckOS came from. I could probably use TrueNAS or another pre-built solution, but as a tinkerer at heart there is something irresistible about direct control.

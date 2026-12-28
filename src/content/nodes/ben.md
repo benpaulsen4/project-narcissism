@@ -23,4 +23,4 @@ I'm currently the Platform Lead at Gruntify, a small GIS-linked SaaS startup tha
 
 On the side, I often dabble in personal projects, both to keep me entertained and to learn something new. Here in this graph I've mapped out some of my more recent ones and how they link to my core competencies. I'm always looking to grow and take on new challenges, so I will be updating the site relatively frequently.
 
-I'm open to my next role. It needs to be a technical one, as thats my passion, though I'd happily take on some product or sales work alongside it. I work best in an open environment where I have the freedom to experiment with novel approaches and technologies, as well as help shape the product direction. Once I'm dedicated to a product, I give it my all.
+I'm open to my next role. It needs to be a technical one, as that's my passion, though I'd happily take on some product or sales work alongside it. I work best in an open environment where I have the freedom to experiment with novel approaches and technologies, as well as help shape the product direction. Once I'm dedicated to a product, I give it my all.

@@ -24,14 +24,14 @@ As well as standard development work, I help tailor solutions to our enterprise 
 
 ### AI features
 
-I designed, architected, and built all of Gruntify's core AI features to date, including: the form builder agent, dashboard builder agent, workflow builder agent, and general help & assistance agent. Each is built on a scalable and dynamic harness that enables hybrid server-side and client-side tool calling, and the entire thing sites on top of a provider abstraction such that the underlying AI provider can be switched out in hours.
+I designed, architected, and built all of Gruntify's core AI features to date, including the form builder agent, dashboard builder agent, workflow builder agent, and general help & assistance agent. Each is built on a scalable and dynamic harness that enables hybrid server-side and client-side tool calling, and the entire thing sits on top of a provider abstraction such that the underlying AI provider can be switched out in hours.
 
 ### Platform improvements
 
-For years, I have help design and implement useful features into the platform that make lives easier. I had a hand in everything from a comprehensive entity linking system, massive expansion of our workflow builder, and complete rebuild of billing, through to the smaller details like an updated calendar view and load-time optimizations.
+For years, I have helped design and implement useful features in the platform that make lives easier. I had a hand in everything from a comprehensive entity linking system, massive expansion of our workflow builder, and complete rebuild of billing, through to the smaller details like an updated calendar view and load-time optimisations.
 
-More recently, I have been heading a major effort to revisit and modernize the core features of the platform. This is delicate work, as we want to deliver meaningful uplift without affecting existing customer usecases. Thus far, we have executed delivery without a hitch, resulting in a far more powerful job scheduler. Much more is on the way.
+More recently, I have been heading a major effort to revisit and modernise the core features of the platform. This is delicate work, as we want to deliver meaningful uplift without affecting existing customer use cases. Thus far, we have executed delivery without a hitch, resulting in a far more powerful job scheduler. Much more is on the way.
 
 ### Customer satisfaction
 
-Through my various initiatives in the customer support and engagement space, I have materially improved satisfaction and reduced churn of customers by 65% since 2023. My involvement in sales activies and product demonstration has also led to increased SME signups - historically a weaker segment for Gruntify.
+Through my various initiatives in the customer support and engagement space, I have materially improved satisfaction and reduced churn of customers by 65% since 2023. My involvement in sales activities and product demonstration has also led to increased SME signups - historically a weaker segment for Gruntify.

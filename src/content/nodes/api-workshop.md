@@ -25,4 +25,4 @@ One day at work I needed to quickly throw together an OpenAPI definition for a c
 
 So I set out to build a full OpenAPI designer that's free, open source and designed by a modern-day developer. That's a lofty goal though, so to start with I've built just one portion of it: a JSON Schema editor that stores your data locally.
 
-Building this project in Angular, largely before I had access to AI coding tools, really helped forward my knowledge with that framework. In saying that, if I am to continue this project, I'd probably start from scratch knowing what I know now.
+Building this project in Angular, largely before I had access to AI coding tools, really helped forward my knowledge with that framework. In saying that, if I were to continue this project, I'd probably start from scratch knowing what I know now.
