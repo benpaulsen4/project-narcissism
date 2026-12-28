@@ -16,10 +16,6 @@ const nodes = defineCollection({
       posMobile: z.object({ x: z.number(), y: z.number() }).optional(),
       wiredTo: z.array(z.string()).default([]),
       tags: z.array(z.string()).optional(),
-      stack: z.string().optional(),
-      highlights: z
-        .array(z.object({ label: z.string(), body: z.string() }))
-        .optional(),
       previous: z
         .array(z.object({ name: z.string(), role: z.string() }))
         .optional(),

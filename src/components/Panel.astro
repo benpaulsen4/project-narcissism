@@ -15,17 +15,6 @@ const { Content } = await render(node.entry);
 
 const wired = wiredToLabel(nodes, node.id);
 
-const pill = "rounded-full border px-[17px] py-2.5 no-underline";
-const linkClass = (accent: boolean) =>
-  node.kind === "core"
-    ? [
-        pill,
-        accent
-          ? "border-accent bg-accent text-on-accent"
-          : "border-line text-ink",
-      ]
-    : ["underline underline-offset-[3px]", accent ? "text-accent" : "text-ink"];
-
 // Every panel ships on every route, so only the active one gets the h1.
 const Heading = active ? "h1" : "h2";
 ---
@@ -36,7 +25,7 @@ const Heading = active ? "h1" : "h2";
   data-title={node.seo.title}
   data-active={active ? "" : null}
   inert={active ? undefined : true}
-  class="desktop:px-[30px] desktop:pt-6 desktop:pb-6 desktop:top-0 absolute inset-x-0 top-11 bottom-0 translate-y-2.5 overflow-auto px-5 pt-[18px] pb-[26px] opacity-0 transition-[opacity,transform] duration-[380ms] data-active:translate-y-0 data-active:opacity-100"
+  class="desktop:px-[30px] desktop:pt-6 desktop:pb-6 desktop:top-0 absolute inset-x-0 top-11 bottom-0 overflow-auto px-5 pt-[18px] pb-[26px]"
 >
   <Heading class="desktop:text-[30px] m-0 text-[22px] font-bold">
     {node.label}
@@ -49,9 +38,9 @@ const Heading = active ? "h1" : "h2";
     <Image
       src={node.screenshot}
       alt={`${node.label} screenshot`}
-      widths={[400, 800]}
-      sizes="380px"
-      class="mt-[18px] w-full max-w-[380px] rounded-[10px] border border-line object-cover"
+      widths={[440, 880]}
+      sizes="440px"
+      class="mt-[18px] w-full max-w-[440px] rounded-[10px] border border-line object-cover"
     />
   )}
 
@@ -67,20 +56,9 @@ const Heading = active ? "h1" : "h2";
     </div>
   )}
 
-  {node.highlights && (
-    <div class="mt-[22px] flex flex-col gap-[14px]">
-      {node.highlights.map((h) => (
-        <div>
-          <p class="m-0 text-[14.5px] font-semibold">{h.label}</p>
-          <p class="mt-1 mb-0 text-[14px]/[1.6]">{h.body}</p>
-        </div>
-      ))}
-    </div>
-  )}
-
   {node.previous && (
     <>
-      <p class="mt-6 mb-0 text-[14.5px] font-semibold">Before this</p>
+      <h3 class="mt-6 mb-0 text-[16px] font-semibold">Before this</h3>
       <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] bg-line border-line border">
         {node.previous.map((p) => (
           <div class="bg-panel px-4 py-[13px]">
@@ -92,16 +70,18 @@ const Heading = active ? "h1" : "h2";
     </>
   )}
 
-  {node.stack && (
-    <p class="text-muted mt-[18px] mb-0 text-[13px] font-medium">
-      {node.stack}
-    </p>
-  )}
-
   {node.links.length > 0 && (
     <div class="mt-[18px] flex flex-wrap gap-[18px] text-[15px] font-medium">
       {node.links.map((link) => (
-        <a href={link.href} class:list={linkClass(link.accent)}>
+        <a
+          href={link.href}
+          class="rounded-full border px-[17px] py-2.5 no-underline"
+          class:list={[
+            link.accent
+              ? "border-accent bg-accent text-on-accent"
+              : "border-line text-ink",
+          ]}
+        >
           {link.label}
         </a>
       ))}
@@ -117,6 +97,11 @@ const Heading = active ? "h1" : "h2";
   .prose-panel :global(p) {
     margin: 0 0 0.875rem;
     text-wrap: pretty;
+  }
+  .prose-panel :global(h3) {
+    margin: 1.5rem 0 0.375rem;
+    font-size: 16px;
+    font-weight: 600;
   }
   .prose-panel :global(p:last-child) {
     margin-bottom: 0;
