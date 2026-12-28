@@ -5,7 +5,6 @@ const PANEL_SELECTOR = "[data-panel]";
 const NODE_SELECTOR = "[data-node]";
 const EDGE_SELECTOR = "[data-edge]";
 const SHEET_SELECTOR = "[data-sheet]";
-const SURFACE_SELECTOR = "[data-sheet-surface]";
 const CLOSE_SELECTOR = "[data-sheet-close]";
 const COVERED_SELECTOR = "[data-behind-sheet]";
 const ANNOUNCE_SELECTOR = "[data-announce]";
@@ -132,16 +131,6 @@ export function initMap(): void {
       return;
     }
 
-    if (
-      narrow.matches &&
-      current.open &&
-      target?.closest(SHEET_SELECTOR) &&
-      !target.closest(SURFACE_SELECTOR)
-    ) {
-      close();
-      return;
-    }
-
     // Pointer capture retargets mouse clicks to the map, so look up the node by position.
     const node =
       target?.closest<HTMLElement>(NODE_SELECTOR) ??
@@ -205,6 +194,12 @@ export function initMap(): void {
     }
   };
 
+  // Touch Safari only sends a click here if the sheet has its own listener.
+  sheet?.addEventListener("click", (event) => {
+    if (event.target !== sheet || !narrow.matches || !current.open) return;
+    event.preventDefault();
+    close();
+  });
   document.addEventListener("click", onClick);
   document.addEventListener("pointerover", onEnter);
   document.addEventListener("pointerout", onLeave);
