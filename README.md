@@ -42,8 +42,7 @@ CI runs all of these on pull requests, along with a Prettier check.
 
 ## Configuration
 
-`PUBLIC_CF_BEACON_TOKEN` turns on Cloudflare Web Analytics. It's optional, and the site
-builds without it.
+Vercel Web Analytics is only included in builds on Vercel, so local and CI builds send nothing.
 
 On Vercel, `ENABLE_EXPERIMENTAL_COREPACK=1` makes builds use the pnpm version pinned in
 `package.json`.
