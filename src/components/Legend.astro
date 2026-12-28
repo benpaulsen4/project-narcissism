@@ -1,0 +1,26 @@
+---
+import { KIND_STYLE } from "../lib/kinds";
+
+interface Props {
+  variant: "desktop" | "mobile";
+}
+const { variant } = Astro.props;
+
+const items = Object.values(KIND_STYLE).filter((style) => style.legend);
+---
+
+<div
+  class="text-muted flex items-center font-medium"
+  class:list={[
+    variant === "mobile"
+      ? "flex-wrap gap-x-3 gap-y-0.5 text-[12.5px]/[15px]"
+      : "gap-[18px] text-[13px]",
+  ]}
+>
+  {items.map((item) => (
+    <span class="flex items-center gap-[7px]">
+      <span class={`block size-2.5 rounded-full ${item.dot}`} />
+      {item.legend}
+    </span>
+  ))}
+</div>

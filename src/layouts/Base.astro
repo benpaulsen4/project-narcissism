@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+import { CORE_ID } from "../lib/graph";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Omit for pages that should not be indexed under their own URL. */
+  canonicalPath?: string;
+  ogImage?: string;
+}
+
+const { title, description, canonicalPath, ogImage } = Astro.props;
+const site = Astro.site!;
+const canonical = canonicalPath ? new URL(canonicalPath, site).href : undefined;
+const og = new URL(ogImage ?? `/og/${CORE_ID}.png`, site).href;
+const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="theme-color"
+      content="#fbfdfc"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#17363b"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" sizes="32x32" />
+    <slot name="head" />
+  </head>
+  <body class="bg-canvas text-ink font-display">
+    <slot />
+    {beacon && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: beacon })}
+      />
+    )}
+  </body>
+</html>

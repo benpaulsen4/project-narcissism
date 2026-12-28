@@ -1,0 +1,137 @@
+---
+import { FIT_SCALE } from "../lib/geometry";
+import { buildEdges, edgeKey } from "../lib/graph";
+import { careerYears } from "../lib/dates";
+import { posFor, type MapVariant, type SiteNode } from "../lib/nodes";
+import Legend from "./Legend.astro";
+import NodeChip from "./NodeChip.astro";
+
+interface Props {
+  nodes: SiteNode[];
+  activeId: string;
+  variant: MapVariant;
+}
+
+const { nodes, activeId, variant } = Astro.props;
+const mobile = variant === "mobile";
+
+const edges = buildEdges(nodes);
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const posOf = (id: string) => posFor(byId.get(id)!, variant);
+
+const VW = 1000;
+const VH = 1000;
+---
+
+<div
+  data-map={variant}
+  class="relative h-full overflow-hidden"
+  class:list={[mobile ? "touch-none" : "[container-type:inline-size]"]}
+>
+  <div
+    data-map-inner
+    class="absolute inset-0 origin-center"
+    style={mobile ? `transform:scale(${FIT_SCALE})` : undefined}
+  >
+    <svg
+      viewBox={`0 0 ${VW} ${VH}`}
+      preserveAspectRatio="none"
+      class="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      <g
+        fill="none"
+        stroke="currentColor"
+        class="text-edge [stroke-dasharray:5_7] motion-safe:[animation:edge-march_24s_linear_infinite]"
+        stroke-width="1.5"
+      >
+        {edges.map((e) => {
+          const a = posOf(e.a);
+          const b = posOf(e.b);
+          return (
+            <line
+              data-edge={edgeKey(e)}
+              x1={a.x * VW}
+              y1={a.y * VH}
+              x2={b.x * VW}
+              y2={b.y * VH}
+              vector-effect="non-scaling-stroke"
+            />
+          );
+        })}
+      </g>
+    </svg>
+
+    {nodes.map((node) => (
+      <NodeChip node={node} variant={variant} active={node.id === activeId} />
+    ))}
+  </div>
+
+  {!mobile && (
+    <>
+      <p class="text-muted absolute top-[22px] left-[26px] z-4 m-0 text-[13px] font-medium">
+        Click any node for details
+      </p>
+      <div class="absolute bottom-[22px] left-[26px] z-4">
+        <Legend variant="desktop" />
+      </div>
+      <p class="text-muted absolute right-[26px] bottom-[22px] z-4 m-0 text-[13px]">
+        {nodes.length} nodes · {edges.length} edges · uptime{" "}
+        <span data-career-years>{careerYears()}</span>
+        yrs
+      </p>
+    </>
+  )}
+
+  {mobile && (
+    <>
+      <p
+        data-map-hint
+        class="pointer-events-none absolute top-2.5 left-4 z-6 m-0 grid text-[12.5px]/[15px] font-medium"
+      >
+        <span data-hint-pan class="text-muted col-start-1 row-start-1">
+          Drag to pan, pinch to zoom
+        </span>
+        <span data-hint-tap class="text-accent col-start-1 row-start-1">
+          Tap any node to read more
+        </span>
+      </p>
+      {/* 148px leaves room for the zoom controls opposite. */}
+      <div
+        data-legend
+        class="absolute bottom-2.5 left-4 z-6 max-w-[min(190px,calc(100%-148px))]"
+      >
+        <Legend variant="mobile" />
+      </div>
+      <div
+        data-zoom-controls
+        class="absolute right-3 bottom-2.5 z-6 flex gap-1.5"
+      >
+        <button
+          type="button"
+          data-zoom="out"
+          aria-label="Zoom out"
+          class="bg-panel text-ink border-line size-[30px] rounded-lg border text-[15px] font-medium"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          data-zoom="reset"
+          aria-label="Fit map"
+          class="bg-panel text-ink border-line h-[30px] rounded-lg border px-2.5 text-[12.5px] font-medium"
+        >
+          Fit
+        </button>
+        <button
+          type="button"
+          data-zoom="in"
+          aria-label="Zoom in"
+          class="bg-panel text-ink border-line size-[30px] rounded-lg border text-[15px] font-medium"
+        >
+          +
+        </button>
+      </div>
+    </>
+  )}
+</div>

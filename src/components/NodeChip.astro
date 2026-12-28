@@ -1,0 +1,112 @@
+---
+import { posFor, type MapVariant, type SiteNode } from "../lib/nodes";
+import { statusLine } from "../lib/dates";
+import { CORE_ID, pathFor } from "../lib/graph";
+import { KIND_STYLE } from "../lib/kinds";
+
+interface Props {
+  node: SiteNode;
+  variant: MapVariant;
+  active: boolean;
+}
+
+const { node, variant, active } = Astro.props;
+const mobile = variant === "mobile";
+const pos = posFor(node, variant);
+// "/" means "sheet closed" on mobile, so the core chip links to /#ben there.
+const href = mobile && node.id === CORE_ID ? `/#${CORE_ID}` : pathFor(node.id);
+
+const box = mobile
+  ? {
+      root: "rounded-xl px-2.5 py-2",
+      row: "gap-1.5",
+      dot: "size-2.5",
+      label: "text-[13px]",
+      status: "mt-1.5 max-w-[21ch] text-[12.5px]",
+      meta: "mt-1 text-[12.5px]",
+    }
+  : {
+      root: "chip",
+      row: "chip-row",
+      dot: "chip-dot",
+      label: "chip-label",
+      status: "chip-status",
+      meta: "chip-meta",
+    };
+---
+
+<a
+  href={href}
+  data-node={node.id}
+  data-kind={node.kind}
+  data-active={active ? "" : null}
+  aria-current={active ? "page" : undefined}
+  class="group bg-chip data-dimmed:bg-depth-2 data-active:border-accent not-data-active:data-dimmed:border-line/40 not-data-active:not-data-dimmed:data-[kind=core]:border-accent/50 absolute z-3 block -translate-x-1/2 -translate-y-1/2 border border-line no-underline transition-[transform,border-color,background-color] duration-300 hover:scale-105"
+  class:list={[box.root]}
+  style={`left:${pos.x * 100}%;top:${pos.y * 100}%`}
+>
+  <span class="flex items-center" class:list={[box.row]}>
+    <span
+      data-dot
+      class:list={[
+        "block shrink-0 rounded-full",
+        KIND_STYLE[node.kind].dot,
+        box.dot,
+      ]}
+    ></span>
+    <span
+      class="text-ink font-semibold whitespace-nowrap"
+      class:list={[box.label]}
+    >
+      {node.label}
+    </span>
+  </span>
+  {node.kind === "core" ? (
+    <span
+      data-status={mobile ? "short" : ""}
+      class="text-muted block font-mono"
+      class:list={[box.status]}
+    >
+      {statusLine(mobile)}
+    </span>
+  ) : (
+    node.meta && (
+      <span
+        class="text-muted block font-medium whitespace-nowrap"
+        class:list={[box.meta]}
+      >
+        {node.meta}
+      </span>
+    )
+  )}
+</a>
+
+<style>
+  /* Chips are placed by percentage, so they shrink with the map between 1152px and 1280px. */
+  .chip {
+    --chip: min(1px, 100cqw / 840);
+
+    border-radius: calc(12 * var(--chip));
+    padding: calc(12 * var(--chip)) calc(16 * var(--chip));
+  }
+  .chip-row {
+    gap: calc(8 * var(--chip));
+  }
+  .chip-dot {
+    width: calc(10 * var(--chip));
+    height: calc(10 * var(--chip));
+  }
+  .chip-label {
+    font-size: calc(15 * var(--chip));
+  }
+  .chip-status {
+    margin-top: calc(6 * var(--chip));
+    /* 32ch fits "brisbane · currently project-ing". Longer words wrap instead of widening the chip. */
+    max-width: 32ch;
+    font-size: 12.5px;
+  }
+  .chip-meta {
+    margin-top: calc(4 * var(--chip));
+    font-size: 12.5px;
+  }
+</style>

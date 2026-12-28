@@ -1,44 +1,55 @@
 {
   "name": "project-narcissism",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
     "lint": "eslint .",
-    "prepare": "husky install"
-  },
-  "dependencies": {
-    "@vercel/speed-insights": "^1.0.12",
-    "bootstrap-icons": "^1.9.1",
-    "framer-motion": "^12.19.1",
-    "next": "15.5.27",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "sharp": "^0.35.5"
-  },
-  "devDependencies": {
-    "@types/node": "^25.9.1",
-    "@types/react": "19.1.8",
-    "@types/react-dom": "19.1.6",
-    "eslint": "^9",
-    "eslint-config-next": "^15.5.15",
-    "husky": "^8.0.3",
-    "lint-staged": "^13.2.0",
-    "prettier": "^2.8.4",
-    "typescript": "^5.8.3"
+    "test": "vitest run tests",
+    "test:watch": "vitest tests",
+    "e2e": "playwright test",
+    "pree2e": "playwright install chromium webkit",
+    "format": "prettier --write .",
+    "prepare": "husky"
   },
   "lint-staged": {
-    "*.{js,ts}": "eslint --cache --fix",
-    "*.{js,ts,css,md}": "prettier --write"
+    "*.{ts,js,astro}": "eslint --fix",
+    "*.{ts,js,astro,css,md,json,yaml,yml}": "prettier --write"
   },
-  "overrides": {
-    "postcss": "8.5.29",
-    "@types/react": "19.1.8",
-    "@types/react-dom": "19.1.6"
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.3",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "astro-eslint-parser": "3.2.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "satori": "0.67.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
   }
 }

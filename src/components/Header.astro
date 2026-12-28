@@ -1,0 +1,50 @@
+---
+import { CORE_ID, pathFor } from "../lib/graph";
+import { newTab } from "../lib/links";
+import type { SiteNode } from "../lib/nodes";
+
+interface Props {
+  links: SiteNode["links"];
+}
+
+const links = Astro.props.links.map(({ label, href }) => ({
+  href,
+  label: href.startsWith("mailto:") ? "Email" : label,
+}));
+---
+
+<header
+  data-behind-sheet
+  class="bg-panel flex h-16 flex-none items-center justify-between gap-4 border-b border-line px-7 max-md:h-14 max-md:px-5"
+>
+  <div class="flex items-center gap-3.5">
+    <a
+      href={pathFor(CORE_ID)}
+      class="text-ink text-base font-bold whitespace-nowrap no-underline"
+    >
+      Ben Paulsen
+    </a>
+    <span class="text-muted text-sm font-medium whitespace-nowrap max-lg:hidden">
+      Software developer, Brisbane
+    </span>
+  </div>
+  <div class="flex items-center gap-[22px]">
+    <span class="text-muted text-sm font-medium whitespace-nowrap max-lg:hidden">
+      Open to interesting work
+    </span>
+    <nav
+      class="flex gap-4 text-sm font-medium max-md:gap-3"
+      aria-label="Contact"
+    >
+      {links.map((link) => (
+        <a
+          href={link.href}
+          {...newTab(link.href)}
+          class="text-muted underline underline-offset-[3px]"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

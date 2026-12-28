@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { CORE_ID, pathFor } from "../lib/graph";
+---
+
+<Base
+  title="Page not found | Ben Paulsen"
+  description="That page doesn't exist."
+>
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="flex h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <h1 class="m-0 text-[34px] font-bold">Not sure about that one chief.</h1>
+    <p class="text-muted m-0 text-[15px]">
+      That page doesn't exist. Maybe try one of the nodes on the map.
+    </p>
+    <a
+      href={pathFor(CORE_ID)}
+      class="bg-accent text-on-accent mt-2 rounded-full px-[17px] py-2.5 text-[15px] font-medium no-underline"
+    >
+      Back to the map
+    </a>
+  </main>
+</Base>

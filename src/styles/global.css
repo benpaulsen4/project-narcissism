@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --color-canvas: #0f2a2f;
+  --color-panel: #17363b;
+  --color-chip: #17383d;
+  --color-depth-1: #1b474d;
+  --color-depth-2: #14383e;
+  --color-depth-3: #0f2a2f;
+  --color-ink: #f1f5f2;
+  --color-muted: #b9ccc7;
+  --color-line: #3d5c60;
+  --color-edge: #8fb3b0;
+  --color-accent: #a9d8c4;
+  --color-on-accent: #102c31;
+  --color-job: #f4b45a;
+  --color-edu: #a48bff;
+  --color-cap: #9db8b6;
+
+  --font-display: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Below this, desktop chips collide, so the mobile map takes over. Read by map.ts. */
+  --breakpoint-desktop: 1152px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-canvas: #e3eeec;
+    --color-panel: #fbfdfc;
+    --color-chip: #ffffff;
+    --color-depth-1: #f6fbf9;
+    --color-depth-2: #e1edeb;
+    --color-depth-3: #c6dad8;
+    --color-ink: #16363b;
+    --color-muted: #3f5b61;
+    --color-line: #a9c0bf;
+    --color-edge: #557a7c;
+    --color-accent: #0f6b6b;
+    --color-on-accent: #ffffff;
+    --color-job: #b86a08;
+    --color-edu: #8a4dff;
+    --color-cap: #5f7a7a;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes edge-march {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes core-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+
+@layer components {
+  [data-map] {
+    background: radial-gradient(
+      130% 120% at 12% -10% in oklab,
+      var(--color-depth-1),
+      var(--color-depth-2) 45%,
+      var(--color-depth-3)
+    );
+  }
+
+  [data-edge][data-traced] {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    opacity: 1;
+  }
+  [data-edge][data-dimmed] {
+    opacity: 0.4;
+  }
+  /* Fade the contents, not the chip, or the edges behind it would show through. */
+  [data-node] > * {
+    transition: opacity 300ms;
+  }
+  [data-node][data-dimmed] > * {
+    opacity: 0.9;
+  }
+
+  /* A shadow, not a scaled layer: browsers can round a layer off the dot's centre. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-node][data-kind="core"] [data-dot] {
+      animation: core-pulse 2.6s ease-out infinite;
+    }
+  }
+
+  /* The old panel leaves before the new one arrives, so their text never overlaps. */
+  [data-panel] {
+    opacity: 0;
+    transform: translateX(12px);
+    transition:
+      opacity 90ms linear,
+      transform 0s 90ms;
+  }
+  [data-panel][data-active] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 220ms ease-out 90ms,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms;
+  }
+
+  html:not([data-js]) :is([data-map-hint], [data-zoom-controls]) {
+    visibility: hidden;
+  }
+
+  [data-hint-pan],
+  [data-hint-tap] {
+    transition:
+      opacity 420ms ease,
+      visibility 0s;
+  }
+  [data-hint-tap],
+  [data-map-hint][data-hint] [data-hint-pan] {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 420ms ease,
+      visibility 0s linear 420ms;
+  }
+  [data-map-hint][data-hint] [data-hint-tap] {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 420ms ease,
+      visibility 0s;
+  }
+
+  @variant max-desktop {
+    /* The sheet is the animation here. While it closes, keep showing the old panel. */
+    [data-panel],
+    [data-panel][data-active] {
+      transform: none;
+      transition: opacity 0s 300ms;
+    }
+    [data-sheet][data-open] [data-panel] {
+      transition: none;
+    }
+
+    [data-sheet] {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      visibility: hidden;
+      opacity: 0;
+      background: color-mix(in oklab, var(--color-canvas) 72%, transparent);
+      backdrop-filter: blur(2px);
+      transition:
+        opacity 260ms ease,
+        visibility 0s linear 260ms;
+    }
+    /* Opens /#ben without JavaScript. Turned off by data-js once map.ts runs. */
+    [data-sheet][data-open],
+    html:not([data-js]) [data-sheet]:has([data-panel="ben"]:target) {
+      visibility: visible;
+      opacity: 1;
+      /* No delay when opening: hidden elements cannot take focus. */
+      transition:
+        opacity 260ms ease,
+        visibility 0s;
+    }
+
+    [data-sheet-surface] {
+      inset: 5rem 0 0;
+      border-top: 1px solid var(--color-line);
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+      box-shadow: 0 -18px 44px rgb(0 0 0 / 0.25);
+      transform: translateY(100%);
+      transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    [data-sheet][data-open] [data-sheet-surface],
+    html:not([data-js])
+      [data-sheet]:has([data-panel="ben"]:target)
+      [data-sheet-surface] {
+      transform: translateY(0);
+    }
+  }
+}

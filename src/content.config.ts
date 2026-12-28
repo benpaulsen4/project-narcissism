@@ -1,0 +1,36 @@
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
+import { glob } from "astro/loaders";
+import { KINDS } from "./lib/graph";
+
+const nodes = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/nodes" }),
+  schema: ({ image }) =>
+    z.object({
+      label: z.string(),
+      kind: z.enum(KINDS),
+      order: z.number(),
+      meta: z.string().optional(),
+      eyebrow: z.string(),
+      pos: z.object({ x: z.number(), y: z.number() }),
+      posMobile: z.object({ x: z.number(), y: z.number() }).optional(),
+      wiredTo: z.array(z.string()).default([]),
+      tags: z.array(z.string()).optional(),
+      previous: z
+        .array(z.object({ name: z.string(), role: z.string() }))
+        .optional(),
+      links: z
+        .array(
+          z.object({
+            label: z.string(),
+            href: z.string(),
+            accent: z.boolean().default(false),
+          }),
+        )
+        .default([]),
+      screenshot: image().optional(),
+      seo: z.object({ title: z.string(), description: z.string() }),
+    }),
+});
+
+export const collections = { nodes };

@@ -1,0 +1,116 @@
+---
+import { render } from "astro:content";
+import { Image } from "astro:assets";
+import { wiredToLabel } from "../lib/graph";
+import { newTab } from "../lib/links";
+import type { SiteNode } from "../lib/nodes";
+
+interface Props {
+  node: SiteNode;
+  nodes: SiteNode[];
+  active: boolean;
+}
+
+const { node, nodes, active } = Astro.props;
+const { Content } = await render(node.entry);
+
+const wired = wiredToLabel(nodes, node.id);
+
+// Every panel ships on every route, so only the active one gets the h1.
+const Heading = active ? "h1" : "h2";
+---
+
+<article
+  id={node.id}
+  data-panel={node.id}
+  data-title={node.seo.title}
+  data-active={active ? "" : null}
+  inert={active ? undefined : true}
+  class="desktop:px-[30px] desktop:pt-6 desktop:pb-6 desktop:top-0 absolute inset-x-0 top-11 bottom-0 overflow-auto px-5 pt-[18px] pb-[26px]"
+>
+  <Heading class="desktop:text-[30px] m-0 text-[22px] font-bold">
+    {node.label}
+  </Heading>
+  <p class="text-muted desktop:text-[15px] mt-[7px] mb-0 text-[14px] font-medium">
+    {node.eyebrow}
+  </p>
+
+  {node.screenshot && (
+    <Image
+      src={node.screenshot}
+      alt={`${node.label} screenshot`}
+      widths={[440, 880]}
+      sizes="440px"
+      class="mt-[18px] w-full max-w-[440px] rounded-[10px] border border-line object-cover"
+    />
+  )}
+
+  <div class="prose-panel text-ink desktop:text-[15px]/[1.62] mt-5 text-[14px]/[1.6]">
+    <Content />
+  </div>
+
+  {node.tags && (
+    <div class="text-ink mt-5 flex flex-wrap gap-2 text-[13px] font-medium">
+      {node.tags.map((tag) => (
+        <span class="rounded-lg border border-line px-3 py-[7px]">{tag}</span>
+      ))}
+    </div>
+  )}
+
+  {node.previous && (
+    <>
+      <h3 class="mt-6 mb-0 text-[16px] font-semibold">Before this</h3>
+      <div class="mt-3 flex flex-col gap-px overflow-hidden rounded-[10px] bg-line border-line border">
+        {node.previous.map((p) => (
+          <div class="bg-panel px-4 py-[13px]">
+            <p class="m-0 text-[14.5px] font-semibold">{p.name}</p>
+            <p class="text-muted m-0 mt-[3px] text-[13px]">{p.role}</p>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+
+  {node.links.length > 0 && (
+    <div class="mt-[18px] flex flex-wrap gap-[18px] text-[15px] font-medium">
+      {node.links.map((link) => (
+        <a
+          href={link.href}
+          {...newTab(link.href)}
+          class="rounded-full border px-[17px] py-2.5 no-underline"
+          class:list={[
+            link.accent
+              ? "border-accent bg-accent text-on-accent"
+              : "border-line text-ink",
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  )}
+
+  {node.kind !== "core" && wired && (
+    <p class="text-muted mt-[22px] mb-0 text-[13px]">Wired to: {wired}</p>
+  )}
+</article>
+
+<style>
+  .prose-panel :global(p) {
+    margin: 0 0 0.875rem;
+    text-wrap: pretty;
+  }
+  .prose-panel :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-panel :global(h3) {
+    margin: 1.5rem 0 0.375rem;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .prose-panel :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import { CORE_ID, pathFor } from "../lib/graph";
+import type { SiteNode } from "../lib/nodes";
+
+interface Props {
+  nodes: SiteNode[];
+  activeId: string;
+}
+
+const { nodes, activeId } = Astro.props;
+const site = Astro.site!.origin;
+
+const personId = `${site}/#${CORE_ID}`;
+const urlFor = (id: string) => `${site}${pathFor(id)}`;
+
+const projects = nodes.filter((n) => n.kind === "project");
+const capabilities = nodes.filter((n) => n.kind === "capability");
+const job = nodes.find((n) => n.kind === "job");
+const education = nodes.find((n) => n.kind === "education");
+
+const hrefs = nodes
+  .find((n) => n.id === CORE_ID)!
+  .links.map(({ href }) => href);
+const isEmail = (href: string) => href.startsWith("mailto:");
+
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "Person",
+    "@id": personId,
+    name: "Ben Paulsen",
+    jobTitle: "Software Developer",
+    url: urlFor(CORE_ID),
+    email: hrefs.find(isEmail),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Brisbane",
+      addressRegion: "QLD",
+      addressCountry: "AU",
+    },
+    knowsAbout: capabilities.map((c) => c.label),
+    sameAs: hrefs.filter((href) => !isEmail(href)),
+    ...(job ? { worksFor: { "@type": "Organization", name: job.label } } : {}),
+    ...(education
+      ? {
+          alumniOf: {
+            "@type": "CollegeOrUniversity",
+            name: "Queensland University of Technology",
+          },
+        }
+      : {}),
+  },
+  ...projects.map((project) => ({
+    "@type": "SoftwareApplication",
+    "@id": `${urlFor(project.id)}#app`,
+    name: project.label,
+    url: urlFor(project.id),
+    description: project.seo.description,
+    author: { "@id": personId },
+  })),
+];
+
+const active = nodes.find((n) => n.id === activeId);
+const mainEntity =
+  active && active.kind === "project" ? `${urlFor(active.id)}#app` : personId;
+
+const payload = {
+  "@context": "https://schema.org",
+  "@graph": [
+    ...graph,
+    {
+      "@type": "WebPage",
+      "@id": `${urlFor(activeId)}#page`,
+      url: urlFor(activeId),
+      name: active?.seo.title,
+      description: active?.seo.description,
+      mainEntity: { "@id": mainEntity },
+    },
+  ],
+};
+---
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify(payload).replace(/</g, "\\u003c")}
+  is:inline
+/>
