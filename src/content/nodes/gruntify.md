@@ -34,4 +34,4 @@ More recently, I have been heading a major effort to revisit and modernise the c
 
 ### Customer satisfaction
 
-Through my various initiatives in the customer support and engagement space, I have materially improved satisfaction and reduced churn of customers by 65% since 2023. My involvement in sales activities and product demonstration has also led to increased SME signups - historically a weaker segment for Gruntify.
+Through my various initiatives in the customer support and engagement space, I have materially improved satisfaction and reduced churn of customers by 65% since 2023. My involvement in sales activities and product demonstration has also led to increased SME signups.
