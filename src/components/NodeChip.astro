@@ -20,9 +20,9 @@ const box = mobile
   ? {
       root: "rounded-xl px-2.5 py-2",
       row: "gap-1.5",
-      dot: "size-1.5",
+      dot: "size-2.5",
       label: "text-[13px]",
-      status: "mt-1.5 max-w-[20ch] text-[12.5px]",
+      status: "mt-1.5 max-w-[21ch] text-[12.5px]",
       meta: "mt-1 text-[12.5px]",
     }
   : {
@@ -93,16 +93,16 @@ const box = mobile
     gap: calc(8 * var(--chip));
   }
   .chip-dot {
-    width: calc(6 * var(--chip));
-    height: calc(6 * var(--chip));
+    width: calc(10 * var(--chip));
+    height: calc(10 * var(--chip));
   }
   .chip-label {
     font-size: calc(15 * var(--chip));
   }
   .chip-status {
     margin-top: calc(6 * var(--chip));
-    /* 31ch fits "brisbane · currently projecting". Longer words wrap instead of widening the chip. */
-    max-width: 31ch;
+    /* 32ch fits "brisbane · currently project-ing". Longer words wrap instead of widening the chip. */
+    max-width: 32ch;
     font-size: 12.5px;
   }
   .chip-meta {

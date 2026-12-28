@@ -69,7 +69,7 @@ test.describe("map spacing", { tag: "@desktop" }, () => {
     });
   }
 
-  const LONGEST_DESIGNED = "projecting";
+  const LONGEST_DESIGNED = "project-ing";
   const LONGEST_POSSIBLE = STATUS_WORDS.reduce<string>(
     (longest, word) => (word.length > longest.length ? word : longest),
     "",

@@ -19,7 +19,7 @@ const items = Object.values(KIND_STYLE).filter((style) => style.legend);
 >
   {items.map((item) => (
     <span class="flex items-center gap-[7px]">
-      <span class={`block size-1.5 rounded-full ${item.dot}`} />
+      <span class={`block size-2.5 rounded-full ${item.dot}`} />
       {item.legend}
     </span>
   ))}

@@ -10,7 +10,7 @@ const token = (theme: string, name: string) =>
 it.each(Object.entries(KIND_STYLE))(
   "%s uses the same colour in OG images as in the dark theme",
   (_, { dot, hex }) => {
-    expect(hex).toBe(token(dark, dot.replace("bg-", "")));
+    expect(hex).toBe(token(dark, dot.match(/[a-z]+$/)![0]));
   },
 );
 

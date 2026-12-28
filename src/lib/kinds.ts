@@ -9,8 +9,12 @@ export const KIND_STYLE: Record<
   { dot: string; hex: string; legend?: string }
 > = {
   core: { dot: "bg-accent", hex: "#a9d8c4" },
-  capability: { dot: "bg-cap", hex: "#9db8b6", legend: "Capability" },
+  capability: {
+    dot: "border-2 border-cap",
+    hex: "#9db8b6",
+    legend: "Capability",
+  },
   project: { dot: "bg-accent", hex: "#a9d8c4", legend: "Project" },
-  job: { dot: "bg-job", hex: "#f4c27a", legend: "Job" },
-  education: { dot: "bg-edu", hex: "#cfb8f5", legend: "Education" },
+  job: { dot: "bg-job", hex: "#f4b45a", legend: "Job" },
+  education: { dot: "bg-edu", hex: "#a48bff", legend: "Education" },
 };
